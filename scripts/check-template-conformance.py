@@ -1,8 +1,5 @@
 import sys
 from rdflib import Dataset, URIRef, Literal, RDF, RDFS
-from governance_check import report as report_governance
-from supersede_check import report as report_supersede
-from template_links_check import report as report_template_links
 
 NT="https://w3id.org/np/o/ntemplate/"; DCT="http://purl.org/dc/terms/"
 GEN="https://w3id.org/kpxl/gen/terms/"
@@ -138,9 +135,5 @@ for st in simple:
         # matches the meta-template, but Nanodash reads statements only through these links
         print(f"   ! {st} linked neither from the template node nor from a group, so Nanodash never reads it")
 
-# a governed template: is its kind registered with the space it names? (a note, never a failure)
-report_governance(sys.argv[1])
-# a new version: does it keep the IRIs the version it supersedes introduces?
-report_supersede(sys.argv[1])
-# do its provenance and pubinfo template links name templates of those kinds?
-report_template_links(sys.argv[1])
+# Governance, the IRIs a new version has to keep, and the kinds of the linked templates are
+# checked against the network by the nanopub CLI: check --network <file.trig>

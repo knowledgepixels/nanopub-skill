@@ -115,7 +115,8 @@ frontmatter (`name`, `description`) and the body follow the
   Nanodash or by `java -jar nanopub-*.jar mkkeys`. Never delete or alter these
   key files; they are needed to supersede or retract anything signed with them.
 - **curl** for the download scripts and ad-hoc queries.
-- **Python 3 with `rdflib`** for the checker scripts:
+- **Python 3 with `rdflib`** for the two template scripts (`show-template.py`
+  and `check-template-conformance.py`):
 
   ```bash
   pip install rdflib
@@ -129,7 +130,7 @@ frontmatter (`name`, `description`) and the body follow the
 | `assertion-templates/` | Mirror of all published assertion template nanopubs, one TriG file each. |
 | `queries/` | Mirror of all published query template nanopubs. |
 | `resource-views/` | Mirror of all published resource view nanopubs. |
-| `scripts/` | Download and conformance-checking helpers (see below). |
+| `scripts/` | Download helpers and two template scripts (see below). |
 | `.claude/skills/nanopub/` | Symlink making the skill active for Claude Code inside this repository. |
 | `tmp/` | Scratch space for TriG files in progress. Gitignored. |
 
@@ -168,30 +169,39 @@ A local file is deleted only in two cases:
 Still review `git status` after a run: the deletions are checked, but the
 listings decide what gets downloaded.
 
-## Checker scripts
+## Checking nanopubs
+
+The checks are done by the nanopub CLI (nanopub-java 1.98.1 or later), with the
+jar the skill downloads:
 
 ```bash
-python3 scripts/check-nanopub-conformance.py <file.trig> [...]   # a nanopub vs. the template it declares
-python3 scripts/check-template-conformance.py <template.trig>    # a template vs. the meta-template
-python3 scripts/show-template.py <artifact-code>                 # a template's statements, author-friendly
-python3 scripts/governance_check.py <file.trig> [...]            # governed versions: does the space maintain the resource?
-python3 scripts/supersede_check.py <file.trig> [...]             # new versions: are the earlier version's introduced IRIs kept?
-python3 scripts/template_links_check.py <file.trig> [...]        # do the template links name templates of the right kind?
+java -jar "$JAR" check-template <file.trig> [...]    # a nanopub vs. the templates it names
+java -jar "$JAR" check --network <file.trig> [...]   # plus the checks against other nanopubs
 ```
 
-`check-nanopub-conformance.py` is for ordinary nanopubs (views, queries,
-instances). It reports false positives on template nanopubs, which use grouped
-statement patterns; use `check-template-conformance.py` for those. That one
-handles assertion, provenance and pubinfo templates, each against its own
-meta-template.
+`check-template` checks the assertion, the provenance and the publication info
+each against the templates the nanopub names for it, and works for template
+nanopubs too. `check --network` fails a new version that introduces a fresh
+`sub:` IRI where the version it supersedes introduced another one, a template
+link that names a template of the wrong kind, and a new version signed with
+another key; it notes a `gen:governedBy` that has no effect. Both are described
+under *Checking a nanopub against its templates and against the network* in
+`SKILL.md`. Four Python scripts did these checks until November 2026
+(`check-nanopub-conformance.py`, `supersede_check.py`,
+`template_links_check.py`, `governance_check.py`); a project that still calls
+them has to switch to the two commands.
 
-Both conformance checkers also run the last three scripts. `supersede_check.py`
-fails a new version that introduces a fresh `sub:` IRI where the version it
-supersedes introduced another one: an introduced resource keeps its IRI across
-versions (see *Introduced vs embedded resources* in `SKILL.md`).
-`template_links_check.py` fails a nanopub whose provenance or pubinfo template
-link names something other than a template of that kind, such as the assertion
-templates that make provenance and pubinfo templates.
+Two scripts remain, both for templates:
+
+```bash
+python3 scripts/show-template.py <artifact-code>                 # a template's statements, author-friendly
+python3 scripts/check-template-conformance.py <template.trig>    # a template vs. the current meta-template
+```
+
+`check-template-conformance.py` handles assertion, provenance and pubinfo
+templates, each against the current version of its own meta-template, whatever
+version the template itself names. `check-template` checks against the version
+named, so run both on a template you edit.
 
 ## Contributing
 
