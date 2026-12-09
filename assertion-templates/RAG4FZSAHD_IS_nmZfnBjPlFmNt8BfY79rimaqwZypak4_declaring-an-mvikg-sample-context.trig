@@ -1,0 +1,150 @@
+@prefix this: <https://w3id.org/np/RAG4FZSAHD_IS_nmZfnBjPlFmNt8BfY79rimaqwZypak4> .
+@prefix sub: <https://w3id.org/np/RAG4FZSAHD_IS_nmZfnBjPlFmNt8BfY79rimaqwZypak4/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcmitype: <http://purl.org/dc/dcmitype/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mvikg: <https://w3id.org/mvikg/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix biolink: <https://w3id.org/biolink/vocab/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dcmitype:Dataset rdfs:label "dataset" .
+  
+  dct:isPartOf rdfs:label "is part of" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:comment rdfs:label "comment" .
+  
+  rdfs:label rdfs:label "label" .
+  
+  sosa:Sample rdfs:label "sample" .
+  
+  biolink:in_taxon rdfs:label "in taxon" .
+  
+  biolink:mentions rdfs:label "mentions" .
+  
+  mvikg:has_biome_term rdfs:label "has biome (term)" .
+  
+  mvikg:has_biome_text rdfs:label "has biome (free text)" .
+  
+  sub:biome a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the biome the taxon was sampled from (GOLD biome recommended)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols4/api/select?ontology=gold&fieldList=iri,label,description&q=" .
+  
+  sub:biomeText a nt:LiteralPlaceholder;
+    rdfs:label "free-text description of the biome (use when the source text does not map to a controlled GOLD biome term; if a term was also given above, keep the original text here too)" .
+  
+  sub:project a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the PMC article/dataset that mentions this sample (search by title, PMC ID or PMID)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&query=" .
+  
+  sub:sample a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this sample" .
+  
+  sub:sampleDescription a nt:LiteralPlaceholder;
+    rdfs:label "description of this sample (e.g. the strain and genotype as given in the paper)" .
+  
+  sub:sampleName a nt:LiteralPlaceholder;
+    rdfs:label "short name of this sample (e.g. PMC ID plus strain or organism)" .
+  
+  sub:st01 rdf:object sosa:Sample;
+    rdf:predicate rdf:type;
+    rdf:subject sub:sample .
+  
+  sub:st02 rdf:object <https://w3id.org/spaces/mvikg/r/kg>;
+    rdf:predicate dct:isPartOf;
+    rdf:subject sub:sample .
+  
+  sub:st02a rdf:object sub:sampleName;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:sample .
+  
+  sub:st02b a nt:OptionalStatement;
+    rdf:object sub:sampleDescription;
+    rdf:predicate rdfs:comment;
+    rdf:subject sub:sample .
+  
+  sub:st03 a nt:GroupedStatement, nt:OptionalStatement;
+    nt:hasStatement sub:st04, sub:st05 .
+  
+  sub:st04 rdf:object sub:sample;
+    rdf:predicate biolink:mentions;
+    rdf:subject sub:project .
+  
+  sub:st05 rdf:object dcmitype:Dataset;
+    rdf:predicate rdf:type;
+    rdf:subject sub:project .
+  
+  sub:st06 rdf:object sub:taxon;
+    rdf:predicate biolink:in_taxon;
+    rdf:subject sub:sample .
+  
+  sub:st07 a nt:OptionalStatement;
+    rdf:object sub:biome;
+    rdf:predicate mvikg:has_biome_term;
+    rdf:subject sub:taxon .
+  
+  sub:st07b a nt:OptionalStatement;
+    rdf:object sub:biomeText;
+    rdf:predicate mvikg:has_biome_text;
+    rdf:subject sub:taxon .
+  
+  sub:taxon a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the organism taxon the sample belongs to (NCBITaxon)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=ncbitaxon&fieldList=iri,label,description&q=" .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Declaring an MVIKG sample context (PMC article/dataset, taxon, biome), independent of any one gene -- a sample can have many genes observed in it. To be referenced by gene-variant observations, phenotype observations, and antibiogram observations.";
+    dct:isVersionOf <https://w3id.org/np/RAZBvSpT-wGLuGPQHvsTxue7NL-bSGMFB-74YtSvL_XUs/template>;
+    rdfs:label "Declaring an MVIKG sample context";
+    gen:governedBy <https://w3id.org/spaces/mvikg>;
+    nt:hasNanopubLabelPattern "${sampleName}";
+    nt:hasStatement sub:st01, sub:st02, sub:st02a, sub:st02b, sub:st03, sub:st04, sub:st05,
+      sub:st06, sub:st07, sub:st07b;
+    nt:hasTag "Biology";
+    nt:hasTargetNanopubType sosa:Sample, <https://w3id.org/spaces/mvikg/Record> .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0005-5515-1230 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-06T19:01:01.510+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0005-5515-1230;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces <https://w3id.org/np/RAZBvSpT-wGLuGPQHvsTxue7NL-bSGMFB-74YtSvL_XUs/template>;
+    npx:supersedes <https://w3id.org/np/RA1y-D_4kw9FEfG4_ZlCyL3c8AI53vUM1JCl9pw0WCfMs>;
+    rdfs:label "Declaring an MVIKG sample context";
+    skos:changeNote "Two cleanup changes, no change to statements or placeholders: adds npx:supersedes to the immediately preceding version, which was also signed with this key but had been published via the space-governed route alone, without recording the direct lineage; and removes nt:UnlistedTemplate (this template is current and intended for use, not deprecated or experimental — the tag had no reason to be there).";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjO3oH8Lq/l1oZIUY3FlCz5DnndybGvAhBdmEJ/yq7Nv3GZEYPrEro23rCBCp0GiriOXlVbk61pA/7JFE6tqzTresINW6QQMxE9sIhCBlX4cG66JFD8ud6bMvUyzCR8LQA6zfrSbafGE06rvglJd4MDUcTwvUKqtL9UCnOaowVfnZ3sPOe9EqlmJuO3iHGxBSXMPOPEJZUzMXsFDWFuMZTnrR8gY3r5nVF5a8L/MD135ZH8qW5yGXOB28CmVYCAbw2o07QEKzyzFKN+W1gfnprYZvuKzwGexnzcdzc1S8N/M5bzhWQ40EKCEqgUE8c81OzEMm1HUlUKEJ/o5I/FKKAwIDAQAB";
+    npx:hasSignature "ZZIgqkYHIGVRoNlqkgfNFai/AajyEC0FZZGWuR664XoM6KnI4Us9nTtp6rWRfVlDWFqehj9M4jXoh9bwECTA12CQfyNI5t36g9jL/zHQ1v5D88UbApaZyQL52yzc7oxUMN/IolGxGRfxHQ1l7PrhBz7do/z+PaxJOYKQ9Qfp6xFP0A7d+gNoorrVNKMiyV3ThMfgQWmN8kvbPt3jhld9VsMqTxA0DnIccgrZusoxvMZhVtcCwEUjs9wWnQ8EoLwMje5uKS2IeGmSKhj2ZUUbSZRmT+60OrGefP9Z7ljyN9CnmoToK5AjWzNCv5BMtYCXpUAqDIBAkywnDhtjUIcfDQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0005-5515-1230 .
+}
+

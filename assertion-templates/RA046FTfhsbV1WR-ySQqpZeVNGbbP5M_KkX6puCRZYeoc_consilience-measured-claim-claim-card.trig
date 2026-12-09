@@ -1,0 +1,286 @@
+@prefix this: <https://w3id.org/np/RA046FTfhsbV1WR-ySQqpZeVNGbbP5M_KkX6puCRZYeoc> .
+@prefix sub: <https://w3id.org/np/RA046FTfhsbV1WR-ySQqpZeVNGbbP5M_KkX6puCRZYeoc/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:identifier rdfs:label "has the identifier" .
+  
+  dct:source rdfs:label "comes from the source document" .
+  
+  <http://qudt.org/schema/qudt/QuantityValue> rdfs:label "quantity value" .
+  
+  <http://qudt.org/schema/qudt/numericValue> rdfs:label "has the numeric value" .
+  
+  <http://qudt.org/schema/qudt/unit> rdfs:label "in the unit" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  <https://theconsilience.io/ns/cv#ApproximateValue> rdfs:label "approximate value" .
+  
+  <https://theconsilience.io/ns/cv#ExactValue> rdfs:label "exact value" .
+  
+  <https://theconsilience.io/ns/cv#LowerBound> rdfs:label "lower bound" .
+  
+  <https://theconsilience.io/ns/cv#MeasuredClaim> rdfs:label "measured claim" .
+  
+  <https://theconsilience.io/ns/cv#UpperBound> rdfs:label "upper bound" .
+  
+  <https://theconsilience.io/ns/cv#axis> rdfs:label "is on the quantity axis" .
+  
+  <https://theconsilience.io/ns/cv#bound> rdfs:label "with bound" .
+  
+  <https://theconsilience.io/ns/cv#claimKind> rdfs:label "is of claim kind" .
+  
+  <https://theconsilience.io/ns/cv#condition> rdfs:label "concerns the condition" .
+  
+  <https://theconsilience.io/ns/cv#conditionUnstated> rdfs:label "does not state the condition" .
+  
+  <https://theconsilience.io/ns/cv#conditionValue> rdfs:label "has the condition value" .
+  
+  <https://theconsilience.io/ns/cv#hasQuantity> rdfs:label "states the quantity" .
+  
+  <https://theconsilience.io/ns/cv#measurability> rdfs:label "has measurability" .
+  
+  <https://theconsilience.io/ns/cv#measurableWith> rdfs:label "is measurable with the technique" .
+  
+  <https://theconsilience.io/ns/cv#sourceSentence> rdfs:label "has the source sentence" .
+  
+  <https://theconsilience.io/ns/cv#statesCategoricalCondition> rdfs:label "states the categorical condition" .
+  
+  <https://theconsilience.io/ns/cv#statesQuantityCondition> rdfs:label "states the quantitative condition" .
+  
+  <https://theconsilience.io/ns/cv#subjectName> rdfs:label "is about the subject" .
+  
+  <https://theconsilience.io/ns/cv#unitAsWritten> rdfs:label "has the unit as written" .
+  
+  sub:axis a nt:ExternalUriPlaceholder;
+    rdfs:label "quantity axis" .
+  
+  sub:bound a nt:RestrictedChoicePlaceholder;
+    rdfs:label "bound";
+    nt:possibleValue <https://theconsilience.io/ns/cv#ApproximateValue>, <https://theconsilience.io/ns/cv#ExactValue>,
+      <https://theconsilience.io/ns/cv#LowerBound>, <https://theconsilience.io/ns/cv#UpperBound> .
+  
+  sub:cCondition a nt:ExternalUriPlaceholder;
+    rdfs:label "condition" .
+  
+  sub:cValue a nt:ExternalUriPlaceholder;
+    rdfs:label "value (an IRI, e.g. a ChEBI entity)" .
+  
+  sub:categoricalCondition a nt:LocalResource;
+    rdfs:label "a stated condition whose value is an IRI" .
+  
+  sub:claim a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this claim (its IRI is the claim's identity)" .
+  
+  sub:claimId a nt:LiteralPlaceholder;
+    rdfs:label "claim identifier in the source repository" .
+  
+  sub:claimKind a nt:ExternalUriPlaceholder;
+    rdfs:label "claim kind" .
+  
+  sub:document a nt:ExternalUriPlaceholder;
+    rdfs:label "source document" .
+  
+  sub:measurability a nt:ExternalUriPlaceholder;
+    rdfs:label "measurability" .
+  
+  sub:qCondition a nt:ExternalUriPlaceholder;
+    rdfs:label "condition" .
+  
+  sub:qUnit a nt:ExternalUriPlaceholder;
+    rdfs:label "unit (QUDT or cv)" .
+  
+  sub:qValue a nt:LiteralPlaceholder;
+    rdfs:label "numeric value";
+    nt:hasDatatype xsd:decimal .
+  
+  sub:quantity a nt:LocalResource;
+    rdfs:label "the stated quantity" .
+  
+  sub:quantityCondition a nt:LocalResource;
+    rdfs:label "a stated condition with a number and a unit" .
+  
+  sub:sentence a nt:LongLiteralPlaceholder;
+    rdfs:label "exact source sentence" .
+  
+  sub:st01 rdf:object <https://theconsilience.io/ns/cv#MeasuredClaim>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:claim .
+  
+  sub:st02 rdf:object sub:claimId;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:claim .
+  
+  sub:st03 rdf:object sub:sentence;
+    rdf:predicate <https://theconsilience.io/ns/cv#sourceSentence>;
+    rdf:subject sub:claim .
+  
+  sub:st04 rdf:object sub:document;
+    rdf:predicate dct:source;
+    rdf:subject sub:claim .
+  
+  sub:st05 rdf:object sub:subjectName;
+    rdf:predicate <https://theconsilience.io/ns/cv#subjectName>;
+    rdf:subject sub:claim .
+  
+  sub:st06 rdf:object sub:claimKind;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimKind>;
+    rdf:subject sub:claim .
+  
+  sub:st07 rdf:object sub:axis;
+    rdf:predicate <https://theconsilience.io/ns/cv#axis>;
+    rdf:subject sub:claim .
+  
+  sub:st10 rdf:object sub:quantity;
+    rdf:predicate <https://theconsilience.io/ns/cv#hasQuantity>;
+    rdf:subject sub:claim .
+  
+  sub:st11 rdf:object <http://qudt.org/schema/qudt/QuantityValue>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:quantity .
+  
+  sub:st12 rdf:object sub:value;
+    rdf:predicate <http://qudt.org/schema/qudt/numericValue>;
+    rdf:subject sub:quantity .
+  
+  sub:st13 rdf:object sub:unit;
+    rdf:predicate <http://qudt.org/schema/qudt/unit>;
+    rdf:subject sub:quantity .
+  
+  sub:st14 rdf:object sub:bound;
+    rdf:predicate <https://theconsilience.io/ns/cv#bound>;
+    rdf:subject sub:quantity .
+  
+  sub:st15 rdf:object sub:unitAsWritten;
+    rdf:predicate <https://theconsilience.io/ns/cv#unitAsWritten>;
+    rdf:subject sub:quantity .
+  
+  sub:st20 rdf:object sub:quantityCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#statesQuantityCondition>;
+    rdf:subject sub:claim .
+  
+  sub:st21 rdf:object sub:qCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#condition>;
+    rdf:subject sub:quantityCondition .
+  
+  sub:st22 rdf:object sub:qValue;
+    rdf:predicate <http://qudt.org/schema/qudt/numericValue>;
+    rdf:subject sub:quantityCondition .
+  
+  sub:st23 rdf:object sub:qUnit;
+    rdf:predicate <http://qudt.org/schema/qudt/unit>;
+    rdf:subject sub:quantityCondition .
+  
+  sub:st30 rdf:object sub:categoricalCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#statesCategoricalCondition>;
+    rdf:subject sub:claim .
+  
+  sub:st31 rdf:object sub:cCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#condition>;
+    rdf:subject sub:categoricalCondition .
+  
+  sub:st32 rdf:object sub:cValue;
+    rdf:predicate <https://theconsilience.io/ns/cv#conditionValue>;
+    rdf:subject sub:categoricalCondition .
+  
+  sub:st40 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:unstatedCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#conditionUnstated>;
+    rdf:subject sub:claim .
+  
+  sub:st41 a nt:OptionalStatement;
+    rdf:object sub:measurability;
+    rdf:predicate <https://theconsilience.io/ns/cv#measurability>;
+    rdf:subject sub:claim .
+  
+  sub:st42 a nt:OptionalStatement;
+    rdf:object sub:technique;
+    rdf:predicate <https://theconsilience.io/ns/cv#measurableWith>;
+    rdf:subject sub:claim .
+  
+  sub:st50 a nt:GroupedStatement;
+    nt:hasStatement sub:st10, sub:st11, sub:st12, sub:st13, sub:st14, sub:st15 .
+  
+  sub:st51 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st20, sub:st21, sub:st22, sub:st23 .
+  
+  sub:st52 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st30, sub:st31, sub:st32 .
+  
+  sub:subjectName a nt:LiteralPlaceholder;
+    rdfs:label "subject (e.g. the material)" .
+  
+  sub:technique a nt:ExternalUriPlaceholder;
+    rdfs:label "measurement technique" .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "One measured claim, introduced with its own IRI, which stays the same if a corrected card supersedes this one. It gives the exact source sentence, the source document, the subject, the quantity on its axis (a QUDT numeric value and unit, with the bound and the unit as written), the conditions the sentence states (each as a condition IRI with a number and unit, or with an IRI value such as a ChEBI electrolyte) and the conditions it does not state. Comparisons between claims are made only from these cards. Where the card comes from (its record at a pinned commit, and its content hash) is in the provenance.";
+    dct:isVersionOf sub:template;
+    rdfs:label "Consilience: measured claim (claim card)";
+    gen:governedBy <https://w3id.org/spaces/consilience>;
+    nt:hasNanopubLabelPattern "Measured claim ${claimId}";
+    nt:hasStatement sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06, sub:st07,
+      sub:st10, sub:st11, sub:st12, sub:st13, sub:st14, sub:st15, sub:st20, sub:st21, sub:st22,
+      sub:st23, sub:st30, sub:st31, sub:st32, sub:st40, sub:st41, sub:st42, sub:st50, sub:st51,
+      sub:st52;
+    nt:hasTag "Consilience";
+    nt:hasTargetNanopubType <https://theconsilience.io/ns/cv#MeasuredClaim> .
+  
+  sub:unit a nt:ExternalUriPlaceholder;
+    rdfs:label "unit (QUDT or cv)" .
+  
+  sub:unitAsWritten a nt:LiteralPlaceholder;
+    rdfs:label "unit as written in the source" .
+  
+  sub:unstatedCondition a nt:ExternalUriPlaceholder;
+    rdfs:label "condition not stated" .
+  
+  sub:value a nt:LiteralPlaceholder;
+    rdfs:label "numeric value";
+    nt:hasDatatype xsd:decimal .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0008-3375-7858 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-3375-7858 foaf:name "Anuja Khatri" .
+  
+  this: dct:created "2026-12-02T18:41:44.517+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-3375-7858;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    npx:supersedes <https://w3id.org/np/RA2bWtxQfydQAEUp-qimU19xrw3XlXRmkgsvC7jTdh4LU>;
+    rdfs:label "Consilience: measured claim (claim card)";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnVHdGqFqkAq1UtBF89BhwuND7xVDDNJNFlJ/upzaqxZei7Htg+Y8GV9HivdyuMjli59WSDrTnpJHMRjSWC8Ha/uTyapbpF5c/500BOqctLzuc01pxjPqFhyfSo5UCK6XIVcqTfCJ6Y5IAmkVblpChBIfBZed01azfvOlSSAkVkJHnWWvMp3ejkRcp0WNrq8LSMKdvHlX55zQZ34fzm952YBAwoEqJcoyNy2CrtYRseneI+NQ7g3sdvtEh8KxfabWKGjAvdWfIh4h3wDhoG+bsXGx5dsFCdrAdRkJZ2KmP2UByyKc56/p8vTLjBTGFoMPFXiNNm8Zsy4Zwdjx2MRIwIDAQAB";
+    npx:hasSignature "Lgld2n8kEkmwdOxx0hMqOh3P5rN/Te+d9ozQbnmwExuqkB2fIWbfGKF28+iSpE/JvZAlkyY67NRJ1IReUgrKpAX0e4KWDQq14D7rQ+tZjLmEXSBakwDufsoxZosD5GvHNTjWv9RqJyRXXnG1CU4nUytxVaIiYTd1HadtbIaMW/1iuP/w/TsfG/NAElM0d0TeuVlAiWQI8BhYAV1A3SvSrYx5+fPzdY9igNz4TBspZqOfK1a6YInJ8XSemqEgW0HCD8ccTG8v4i7GS9+5IYVLVVGFpCnzWfTTGuR4FzAogTZsRqIIj5a989qk5zgqvdaPwQ9GIWmGCWNVpb8JBOU4gA==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RALXyTyKDxI0Vn52y2zbUn7vOopULhdzIVmF84UUyRGdE/consilience-engine> .
+}
+

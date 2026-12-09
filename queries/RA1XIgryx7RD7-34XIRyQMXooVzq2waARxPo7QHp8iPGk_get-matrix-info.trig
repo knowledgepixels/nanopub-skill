@@ -1,0 +1,145 @@
+@prefix this: <https://w3id.org/np/RA1XIgryx7RD7-34XIRyQMXooVzq2waARxPo7QHp8iPGk> .
+@prefix sub: <https://w3id.org/np/RA1XIgryx7RD7-34XIRyQMXooVzq2waARxPo7QHp8iPGk/> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-matrix-info a grlc:grlc-query;
+    dct:description "Key-value Info table for a term of the Matrix Vocabulary. Finds the term's latest defining nanopub ('partid', signed by an owning-resource member pubkey 'pubkey', not invalidated) and shows its name, its names in other languages, short or alternative names, description, type, superclasses, the external terms it is the same as, comment, replacement (for a withdrawn or deprecated term), the vocabulary it is part of, and the defining nanopub. Each property is one row with a single value cell: literal values render as text, IRI values render as links labelled by the companion column (linked terms defined on the network show their label). Multi-valued properties are collected into one cell; rows for absent fields are omitted. Adapted from 'Get biochementity info'.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get matrix info";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix schema: <http://schema.org/>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+
+select ?Property_noheader ?Property_label
+       (group_concat(replace(str(?val), '[\\r\\n]+', ' '); separator='\\n') as ?Value_multi_val_noheader)
+       (group_concat(replace(str(?vallabel), '[\\r\\n]+', ' '); separator='\\n') as ?Value_label_multi)
+where {
+  {
+    select ?ord ?Property_noheader ?Property_label ?val (min(?vallabelRaw) as ?vallabel) where {
+      {
+        select ?dnp ?da where {
+          values ?__pubkey_multi {}
+          graph npa:graph {
+            ?dnp npa:hasValidSignatureForPublicKeyHash ?__pubkey_multi ;
+                 (npx:introduces|npx:describes|npx:embeds) ?_partid_iri ;
+                 dct:created ?ddate ;
+                 np:hasAssertion ?da .
+            filter not exists { ?inv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?__pubkey_multi . }
+          }
+        } order by desc(?ddate) limit 1
+      }
+      {
+        graph ?da { ?_partid_iri rdfs:label ?v . filter(lang(?v) = '') }
+        bind(1 as ?ord) bind(rdfs:label as ?Property_noheader) bind('Name:' as ?Property_label)
+        bind(str(?v) as ?val) bind('' as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri rdfs:label ?v . filter(lang(?v) != '') }
+        bind(2 as ?ord) bind(rdfs:label as ?Property_noheader) bind('Name in other languages:' as ?Property_label)
+        bind(concat(str(?v), ' (', lang(?v), ')') as ?val) bind('' as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri schema:alternateName ?v }
+        bind(3 as ?ord) bind(schema:alternateName as ?Property_noheader) bind('Short or alternative names:' as ?Property_label)
+        bind(if(lang(?v) != '', concat(str(?v), ' (', lang(?v), ')'), str(?v)) as ?val) bind('' as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri schema:description ?v }
+        bind(4 as ?ord) bind(schema:description as ?Property_noheader) bind('Description:' as ?Property_label)
+        bind(str(?v) as ?val) bind('' as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri rdf:type ?iri }
+        bind(5 as ?ord) bind(rdf:type as ?Property_noheader) bind('Type:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(replace(str(?iri), '^.*[/#]', '') as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri rdfs:subClassOf ?iri }
+        optional { graph npa:graph { ?vnp npx:introduces ?iri ; np:hasAssertion ?vaa . } graph ?vaa { ?iri rdfs:label ?vlab . filter(lang(?vlab) = '') } }
+        bind(6 as ?ord) bind(rdfs:subClassOf as ?Property_noheader) bind('Subclass of:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(coalesce(?vlab, replace(str(?iri), '^.*[/#]', '')) as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri skos:exactMatch ?iri }
+        bind(7 as ?ord) bind(skos:exactMatch as ?Property_noheader) bind('Same as:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(replace(str(?iri), '^.*/', '') as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri schema:comment ?v }
+        bind(8 as ?ord) bind(schema:comment as ?Property_noheader) bind('Comment:' as ?Property_label)
+        bind(str(?v) as ?val) bind('' as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri dct:isReplacedBy ?iri }
+        optional { graph npa:graph { ?vnp npx:introduces ?iri ; np:hasAssertion ?vaa . } graph ?vaa { ?iri rdfs:label ?vlab . filter(lang(?vlab) = '') } }
+        bind(9 as ?ord) bind(dct:isReplacedBy as ?Property_noheader) bind('Replaced by:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(coalesce(?vlab, replace(str(?iri), '^.*[/#]', '')) as ?vallabelRaw)
+      } union {
+        graph ?da { ?_partid_iri dct:isPartOf ?iri }
+        optional { graph npa:graph { ?vnp npx:introduces ?iri ; np:hasAssertion ?vaa . } graph ?vaa { ?iri rdfs:label ?vlab . filter(lang(?vlab) = '') } }
+        bind(10 as ?ord) bind(dct:isPartOf as ?Property_noheader) bind('Part of:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(coalesce(?vlab, replace(str(?iri), '^.*[/#]', '')) as ?vallabelRaw)
+      }
+    } group by ?ord ?Property_noheader ?Property_label ?val
+  }
+  union
+  {
+    {
+      select ?dnp where {
+        values ?__pubkey_multi {}
+        graph npa:graph {
+          ?dnp npa:hasValidSignatureForPublicKeyHash ?__pubkey_multi ;
+               (npx:introduces|npx:describes|npx:embeds) ?_partid_iri ;
+               dct:created ?ddate .
+          filter not exists { ?inv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?__pubkey_multi . }
+        }
+      } order by desc(?ddate) limit 1
+    }
+    bind(11 as ?ord) bind(npa:viaNanopub as ?Property_noheader) bind('Defined in:' as ?Property_label)
+    bind(str(?dnp) as ?val) bind(substr(replace(str(?dnp), '^.*/np/', ''), 1, 10) as ?vallabel)
+  }
+}
+group by ?ord ?Property_noheader ?Property_label
+order by ?ord
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-03T13:32:14.725+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:get-matrix-info;
+    rdfs:label "Get matrix info";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "DAowrVPKClTn9BzWmuYAgFyjbuFw1+6gS77O3gRV/q8kr/p3g1Ul3DB+lMkY7V6gbEA6E0nKMxKd6314t5jEPzvPjwMRVRngrXr/w3TD7nX4O7/+sTgWYuLeDg9X+2rgLaPE/8ePC6t0Z3yXiG+aezwy1k4uE4Vxysvrd+KU7QY=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

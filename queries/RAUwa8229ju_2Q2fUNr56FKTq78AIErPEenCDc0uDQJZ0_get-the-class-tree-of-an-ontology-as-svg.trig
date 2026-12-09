@@ -1,0 +1,309 @@
+@prefix this: <https://w3id.org/np/RAUwa8229ju_2Q2fUNr56FKTq78AIErPEenCDc0uDQJZ0> .
+@prefix sub: <https://w3id.org/np/RAUwa8229ju_2Q2fUNr56FKTq78AIErPEenCDc0uDQJZ0/> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-class-tree-svg a grlc:grlc-query;
+    dct:description "Renders the classes of the given ontology or vocabulary as an inline SVG figure: a tree diagram with the top-level classes on the left, each class joined to its parent by a line, and the classes without narrower classes one per row. A class with narrower classes has a filled dot and a bold label and is centered on the rows under it; everything is colored by top-level class. Every class is a link to its part page and carries an SVG title element with its parent and its number of narrower classes. The class set is exactly the one of 'Get the approved classes of an ontology from space members'. The parent of a class is the rdfs:subClassOf target in its current definition that is itself a class of the same vocabulary; a class without one is a top-level class. The layout needs at most one such parent per class and follows up to seven ancestors. Labels and parents of all classes are gathered into two single-row string tables, from which each class's ancestor chain is looked up; the tree order is the order of the tab-joined lower-case labels along that chain. One join of the classes with themselves gives each class the number of end classes sorting before it and under it, and the same for its parent, which fixes its row and the line to its parent, never the order of a group_concat. The column of a level is as wide as the longest label of a class with narrower classes on it, scaled down when the figure would get wider than 800 units. The approved-classes logic runs only once: the classes are then listed again by a plain pattern (everything declared part of the vocabulary) and matched against a table with one entry per approved class, which makes this version about three times as fast as the previous one, with the same output. It is meant for vocabularies of up to a few hundred classes: the join is quadratic. Intended for a gen:SvgView; the SVG uses only rect, circle, text, a, title and desc.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the class tree of an ontology as SVG";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/type/e8cc5bb29ec5597303f8f101c65c545dc124ee0df68ce733764b03adc3237184>;
+    grlc:sparql """prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+
+select ?svg where {
+  {
+    select (group_concat(?rowSvg; separator=\"\") as ?body) (sample(?total) as ?n) (sample(?nLeaves) as ?ends)
+           (max(if(?isFocus, ?narrower, 0)) as ?focusNarrower) where {
+      {
+        select ?class ?label ?parentLabel ?depth ?key ?inner ?isFocus
+               (sum(if(?orel && ?oleaf && ?okey < ?key, 1, 0)) as ?before)
+               (sum(if(?orel && ?oleaf && strstarts(?okey, concat(?key, \"\\t\")), 1, 0)) as ?under)
+               (sum(if(?orel && ?oleaf && ?okey < ?pkey, 1, 0)) as ?pBefore)
+               (sum(if(?orel && ?oleaf && strstarts(?okey, concat(?pkey, \"\\t\")), 1, 0)) as ?pUnder)
+               (sum(if(?orel && strstarts(?okey, concat(?key, \"\\t\")), 1, 0)) as ?narrower)
+               (sum(if(?odepth = 0 && ?okey <= ?rootKey, 1, 0)) - 1 as ?rootIdx)
+               (sum(if(?orel, 1, 0)) as ?total) (sum(if(?orel && ?oleaf, 1, 0)) as ?nLeaves)
+               (max(if(?orel && ?oleaf, ?olen, 0)) as ?leafLen)
+               (max(if(?orel && ?odepth = 0 && !?oleaf, ?olen, 0)) as ?m0)
+               (max(if(?orel && ?odepth = 1 && !?oleaf, ?olen, 0)) as ?m1)
+               (max(if(?orel && ?odepth = 2 && !?oleaf, ?olen, 0)) as ?m2)
+               (max(if(?orel && ?odepth = 3 && !?oleaf, ?olen, 0)) as ?m3)
+               (max(if(?orel && ?odepth = 4 && !?oleaf, ?olen, 0)) as ?m4)
+               (max(if(?orel && ?odepth = 5 && !?oleaf, ?olen, 0)) as ?m5)
+               (max(if(?orel && ?odepth = 6 && !?oleaf, ?olen, 0)) as ?m6) where {
+          { select (group_concat(?entry; separator=\"\") as ?xTab) where {
+            { select (group_concat(concat(\"«\", str(?class), \"»\", ?lab, \"¶\"); separator=\"\") as ?lTab)
+                   (group_concat(concat(\"«\", str(?class), \"»\", ?par, \"¶\"); separator=\"\") as ?pTab) where {
+              select ?class (coalesce(min(?label_), \"\") as ?lab) (coalesce(min(?pstr_), \"\") as ?par) where {
+                values ?_ontology_multi_iri {}
+                service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+                  select (group_concat(?mpk; separator=\" \") as ?memberPubkeys) where {
+                    graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?stateG . }
+                    values ?_ontology_multi_iri {}
+                    graph ?stateG {
+                      ?_ontology_multi_iri npa:isMaintainedBy? ?space .
+                      ?ri a gen:RoleInstantiation ; npa:forSpace ?space ; npa:forAgent ?agent ; npa:hasRoleType ?rt .
+                      filter(?rt in (gen:AdminRole, gen:MaintainerRole, gen:MemberRole))
+                      ?acct a npa:AccountState ; npa:agent ?agent ; npa:pubkey ?mpk .
+                    }
+                  }
+                }
+                graph npa:graph {
+                  ?np npx:hasNanopubType owl:Class ; npa:hasValidSignatureForPublicKeyHash ?pubkey ;
+                      dct:created ?date ; npx:introduces ?class ; np:hasAssertion ?a .
+                  filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash ?pubkey . }
+                }
+                filter(contains(?memberPubkeys, ?pubkey))
+                graph ?a { ?class dct:isPartOf|dct:partOf ?_ontology_multi_iri . }
+                filter not exists { graph ?a { ?class a gen:WithdrawnTerm } }
+                filter not exists {
+                  graph npa:graph {
+                    ?np2 npx:hasNanopubType owl:Class ; npa:hasValidSignatureForPublicKeyHash ?pubkey2 ;
+                         dct:created ?date2 ; npx:introduces ?class ; np:hasAssertion ?a2 .
+                    filter not exists { ?np2x npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?pubkey2 . }
+                  }
+                  filter(contains(?memberPubkeys, ?pubkey2))
+                  graph ?a2 { ?class dct:isPartOf|dct:partOf ?_ontology_multi_iri . }
+                  filter(?date2 > ?date || (?date2 = ?date && str(?np2) > str(?np)))
+                }
+                {
+                  select (group_concat(distinct ?apV; separator=\" \") as ?approvedNps)
+                         (group_concat(distinct ?disV; separator=\" \") as ?disapprovedNps) where {
+                    {
+                      select ?vTarget (max(concat(str(?vDate), \">\", str(?vNp), \">\", ?vMark)) as ?vWin) where {
+                        values ?_ontology_multi_iri {}
+                        service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+                          select (group_concat(?vpk; separator=\" \") as ?vMemberPubkeys) where {
+                            graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?vStateG . }
+                            values ?_ontology_multi_iri {}
+                            graph ?vStateG {
+                              ?_ontology_multi_iri npa:isMaintainedBy? ?vSpace .
+                              ?vRi a gen:RoleInstantiation ; npa:forSpace ?vSpace ; npa:forAgent ?vMember ;
+                                   npa:hasRoleType ?vRt .
+                              filter(?vRt in (gen:AdminRole, gen:MaintainerRole, gen:MemberRole))
+                              ?vAcct a npa:AccountState ; npa:agent ?vMember ; npa:pubkey ?vpk .
+                            }
+                          }
+                        }
+                        service <https://w3id.org/np/l/nanopub-query-1.1/repo/full> {
+                          select distinct ?vTarget ?vNp ?vDate ?vPubkey ?vMark where {
+                            graph npa:graph {
+                              ?vTarget npx:hasNanopubType owl:Class ; npx:signedBy ?targetAgent .
+                              ?vNp npx:signedBy ?vAgent ; npa:hasValidSignatureForPublicKeyHash ?vPubkey ;
+                                   dct:created ?vDate ; np:hasAssertion ?vA .
+                              filter not exists { ?vInv npx:invalidates ?vNp ; npa:hasValidSignatureForPublicKeyHash ?vPubkey . }
+                            }
+                            graph ?vA { ?vAgent ?vPred ?vTarget . }
+                            values ?vPred { npx:approvesOf npx:disapprovesOf }
+                            filter(?vAgent != ?targetAgent)
+                            bind(if(?vPred = npx:approvesOf, \"a\", \"d\") as ?vMark)
+                          }
+                        }
+                        filter(contains(?vMemberPubkeys, ?vPubkey))
+                      } group by ?vTarget
+                    }
+                    bind(if(strends(?vWin, \"a\"), str(?vTarget), \"\") as ?apV)
+                    bind(if(strends(?vWin, \"d\"), str(?vTarget), \"\") as ?disV)
+                  }
+                }
+                {
+                  select (sample(?helperPubkeys_) as ?helperPubkeys) where {
+                    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+                      select (group_concat(?hpk; separator=\" \") as ?helperPubkeys_) where {
+                        graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?hStateG . }
+                        values ?_ontology_multi_iri {}
+                        graph ?hStateG {
+                          ?_ontology_multi_iri npa:isMaintainedBy? ?hSpace .
+                          ?hRi a gen:RoleInstantiation ; npa:forSpace ?hSpace ; npa:forAgent ?hAgent ;
+                               gen:hasRole <https://w3id.org/np/RASGFRI3F5TtJ4GA4Yaed3esIpTF3pDyJLbpuvsqHzIXc/autoApprovedHelperRole> .
+                          ?hAcct a npa:AccountState ; npa:agent ?hAgent ; npa:pubkey ?hpk .
+                        }
+                      }
+                    }
+                  }
+                }
+                bind(contains(concat(\" \", ?approvedNps, \" \"), concat(\" \", str(?np), \" \")) as ?explicitApproved)
+                bind(contains(concat(\" \", ?disapprovedNps, \" \"), concat(\" \", str(?np), \" \")) as ?explicitDisapproved)
+                bind(contains(?helperPubkeys, ?pubkey) as ?isAutoApproved)
+                filter(?explicitApproved || (?isAutoApproved && !?explicitDisapproved))
+                optional { graph ?a { ?class rdfs:label ?label_ . filter(lang(?label_) = \"\") } }
+                optional {
+                  graph ?a { ?class rdfs:subClassOf ?p_ . filter(isIRI(?p_)) }
+                  filter exists { graph ?pa_ { ?p_ dct:isPartOf|dct:partOf ?_ontology_multi_iri . } }
+                  bind(str(?p_) as ?pstr_)
+                }
+              } group by ?class
+            } }
+            { select distinct ?class where { values ?_ontology_multi_iri {} graph ?classG { ?class dct:isPartOf|dct:partOf ?_ontology_multi_iri . } } }
+            bind(str(?class) as ?c0)
+            filter(contains(?lTab, concat(\"«\", ?c0, \"»\")))
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c0, \"»\")), \"¶\") as ?l0)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c0, \"»\")), \"¶\") as ?q1)
+            bind(if(?q1 != \"\" && contains(?lTab, concat(\"«\", ?q1, \"»\")), ?q1, \"\") as ?c1)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c1, \"»\")), \"¶\") as ?l1)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c1, \"»\")), \"¶\") as ?q2)
+            bind(if(?q2 != \"\" && contains(?lTab, concat(\"«\", ?q2, \"»\")), ?q2, \"\") as ?c2)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c2, \"»\")), \"¶\") as ?l2)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c2, \"»\")), \"¶\") as ?q3)
+            bind(if(?q3 != \"\" && contains(?lTab, concat(\"«\", ?q3, \"»\")), ?q3, \"\") as ?c3)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c3, \"»\")), \"¶\") as ?l3)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c3, \"»\")), \"¶\") as ?q4)
+            bind(if(?q4 != \"\" && contains(?lTab, concat(\"«\", ?q4, \"»\")), ?q4, \"\") as ?c4)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c4, \"»\")), \"¶\") as ?l4)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c4, \"»\")), \"¶\") as ?q5)
+            bind(if(?q5 != \"\" && contains(?lTab, concat(\"«\", ?q5, \"»\")), ?q5, \"\") as ?c5)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c5, \"»\")), \"¶\") as ?l5)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c5, \"»\")), \"¶\") as ?q6)
+            bind(if(?q6 != \"\" && contains(?lTab, concat(\"«\", ?q6, \"»\")), ?q6, \"\") as ?c6)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c6, \"»\")), \"¶\") as ?l6)
+            bind(strbefore(strafter(?pTab, concat(\"«\", ?c6, \"»\")), \"¶\") as ?q7)
+            bind(if(?q7 != \"\" && contains(?lTab, concat(\"«\", ?q7, \"»\")), ?q7, \"\") as ?c7)
+            bind(strbefore(strafter(?lTab, concat(\"«\", ?c7, \"»\")), \"¶\") as ?l7)
+            bind(if(?c1 != \"\", 1, 0) + if(?c2 != \"\", 1, 0) + if(?c3 != \"\", 1, 0) + if(?c4 != \"\", 1, 0) + if(?c5 != \"\", 1, 0) + if(?c6 != \"\", 1, 0) + if(?c7 != \"\", 1, 0) as ?depth_)
+            bind(concat(if(?c7 != \"\", concat(lcase(?l7), \"\\t\"), \"\"), if(?c6 != \"\", concat(lcase(?l6), \"\\t\"), \"\"), if(?c5 != \"\", concat(lcase(?l5), \"\\t\"), \"\"), if(?c4 != \"\", concat(lcase(?l4), \"\\t\"), \"\"), if(?c3 != \"\", concat(lcase(?l3), \"\\t\"), \"\"), if(?c2 != \"\", concat(lcase(?l2), \"\\t\"), \"\"), lcase(?l1)) as ?pkey_)
+            bind(concat(if(?pkey_ = \"\", \"\", concat(?pkey_, \"\\t\")), lcase(?l0)) as ?key_)
+            bind(contains(?pTab, concat(\"»\", ?c0, \"¶\")) as ?inner_)
+            bind(false as ?focus_)
+            bind(true as ?rel_)
+            bind(concat(\"«\", ?c0, \"»\", str(?depth_), \"¦\", if(?inner_, \"1\", \"0\"), \"¦\", if(?rel_, \"1\", \"0\"), \"¦\",
+                        if(?focus_, \"1\", \"0\"), \"¦\", ?l1, \"¦\", ?l0, \"¦\", ?key_, \"¶\") as ?entry)
+          } }
+          { select distinct ?class where { values ?_ontology_multi_iri {} graph ?classG { ?class dct:isPartOf|dct:partOf ?_ontology_multi_iri . } } }
+          bind(strbefore(strafter(?xTab, concat(\"«\", str(?class), \"»\")), \"¶\") as ?e)
+          filter(?e != \"\")
+          bind(xsd:integer(strbefore(?e, \"¦\")) as ?cdepth)
+          bind(strafter(?e, \"¦\") as ?cr1)
+          bind(strstarts(?cr1, \"1\") as ?cinner)
+          bind(strafter(?cr1, \"¦\") as ?cr2)
+          bind(strstarts(?cr2, \"1\") as ?crel)
+          bind(strafter(?cr2, \"¦\") as ?cr3)
+          bind(strstarts(?cr3, \"1\") as ?cfocus)
+          bind(strafter(?cr3, \"¦\") as ?cr4)
+          bind(strbefore(?cr4, \"¦\") as ?cparentLabel)
+          bind(strafter(?cr4, \"¦\") as ?cr5)
+          bind(strbefore(?cr5, \"¦\") as ?clabel)
+          bind(strafter(?cr5, \"¦\") as ?ckey)
+          filter(?crel)
+          bind(?clabel as ?label) bind(?cparentLabel as ?parentLabel) bind(?cdepth as ?depth) bind(?ckey as ?key)
+          bind(?cinner as ?inner) bind(?cfocus as ?isFocus)
+          bind(if(contains(?key, \"\\t\"), replace(?key, \"\\t[^\\t]*$\", \"\"), \"\") as ?pkey)
+          bind(if(contains(?key, \"\\t\"), strbefore(?key, \"\\t\"), ?key) as ?rootKey)
+          { select distinct ?o where { values ?_ontology_multi_iri {} graph ?oG { ?o dct:isPartOf|dct:partOf ?_ontology_multi_iri . } } }
+          bind(strbefore(strafter(?xTab, concat(\"«\", str(?o), \"»\")), \"¶\") as ?oe)
+          filter(?oe != \"\")
+          bind(xsd:integer(strbefore(?oe, \"¦\")) as ?odepth)
+          bind(strafter(?oe, \"¦\") as ?or1)
+          bind(strstarts(?or1, \"1\") as ?oinner)
+          bind(strafter(?or1, \"¦\") as ?or2)
+          bind(strstarts(?or2, \"1\") as ?orel)
+          bind(strafter(?or2, \"¦\") as ?or3)
+          bind(strstarts(?or3, \"1\") as ?ofocus)
+          bind(strafter(?or3, \"¦\") as ?or4)
+          bind(strbefore(?or4, \"¦\") as ?oparentLabel)
+          bind(strafter(?or4, \"¦\") as ?or5)
+          bind(strbefore(?or5, \"¦\") as ?olabel)
+          bind(strafter(?or5, \"¦\") as ?okey)
+          bind(!?oinner as ?oleaf) bind(strlen(?olabel) as ?olen)
+        } group by ?class ?label ?parentLabel ?depth ?key ?pkey ?inner ?isFocus ?rootKey
+      }
+      bind(if(?m0 > 0, ?m0 * 4.9 + 28, 0) as ?w0)
+      bind(if(?m1 > 0, ?m1 * 4.9 + 28, 0) as ?w1)
+      bind(if(?m2 > 0, ?m2 * 4.9 + 28, 0) as ?w2)
+      bind(if(?m3 > 0, ?m3 * 4.9 + 28, 0) as ?w3)
+      bind(if(?m4 > 0, ?m4 * 4.9 + 28, 0) as ?w4)
+      bind(if(?m5 > 0, ?m5 * 4.9 + 28, 0) as ?w5)
+      bind(if(?m6 > 0, ?m6 * 4.9 + 28, 0) as ?w6)
+      bind(?w0 + ?w1 + ?w2 + ?w3 + ?w4 + ?w5 + ?w6 as ?allW)
+      bind(733 - ?leafLen * 4.7 as ?room)
+      bind(if(?allW > ?room && ?allW > 0, ?room / ?allW, 1.0) as ?scale)
+      bind(34 + ?scale * (if(?depth >= 7, ?w0 + ?w1 + ?w2 + ?w3 + ?w4 + ?w5 + ?w6, if(?depth >= 6, ?w0 + ?w1 + ?w2 + ?w3 + ?w4 + ?w5, if(?depth >= 5, ?w0 + ?w1 + ?w2 + ?w3 + ?w4, if(?depth >= 4, ?w0 + ?w1 + ?w2 + ?w3, if(?depth >= 3, ?w0 + ?w1 + ?w2, if(?depth >= 2, ?w0 + ?w1, if(?depth >= 1, ?w0, 0)))))))) as ?x)
+      bind(?x + ?scale * (if(?depth = 0, ?w0, if(?depth = 1, ?w1, if(?depth = 2, ?w2, if(?depth = 3, ?w3, if(?depth = 4, ?w4, if(?depth = 5, ?w5, if(?depth = 6, ?w6, 0)))))))) - 14 as ?xEnd)
+      bind(46 + (?before + if(?inner, ?under, 1) / 2.0) * 12.5 as ?y)
+      bind(46 + (?pBefore + ?pUnder / 2.0) * 12.5 as ?py)
+      bind(if(?rootIdx = 0, \"#3F9E5C\", if(?rootIdx = 1, \"#3C6DB0\", if(?rootIdx = 2, \"#D08A2E\", if(?rootIdx = 3, \"#7A5CA8\", if(?rootIdx = 4, \"#C0392B\", if(?rootIdx = 5, \"#2A9D9D\", \"#8A8A8A\")))))) as ?color)
+      bind(if(?label = \"\", \"(no label)\", replace(replace(replace(?label, \"&\", \"&amp;\"), \"<\", \"&lt;\"), \">\", \"&gt;\")) as ?name)
+      bind(concat(?name,
+             if(?depth = 0, \"  |  top-level class\", concat(\"  |  under: \", replace(replace(replace(?parentLabel, \"&\", \"&amp;\"), \"<\", \"&lt;\"), \">\", \"&gt;\"))),
+             if(?narrower > 0, concat(\"  |  \", str(?narrower), \" narrower\"), \"\")) as ?tip)
+      bind(concat(
+        if(?depth > 0, concat(
+          '<rect x=\"', str(round((?x - 14) * 10) / 10), '\" y=\"', str(round((?y - 0.5) * 10) / 10), '\" width=\"14\" height=\"1\" fill=\"', ?color, '\"></rect>',
+          '<rect x=\"', str(round((?x - 14.5) * 10) / 10), '\" y=\"', str(round((if(?y < ?py, ?y, ?py) - 0.5) * 10) / 10), '\" width=\"1\" height=\"', str(round((abs(?y - ?py) + 1) * 10) / 10), '\" fill=\"', ?color, '\"></rect>'), \"\"),
+        if(?inner, concat(
+          '<rect x=\"', str(round((?x) * 10) / 10), '\" y=\"', str(round((?y - 0.5) * 10) / 10), '\" width=\"', str(round((?xEnd - ?x) * 10) / 10), '\" height=\"1\" fill=\"', ?color, '\"></rect>',
+          '<rect x=\"', str(round((?x + 5) * 10) / 10), '\" y=\"', str(round((?y - 6) * 10) / 10), '\" width=\"', str(round((strlen(?label) * 4.9 + 3) * 10) / 10), '\" height=\"12\" fill=\"#ffffff\"></rect>'), \"\"),
+        if(?isFocus, concat('<rect x=\"', str(round((?x + 4) * 10) / 10), '\" y=\"', str(round((?y - 7.5) * 10) / 10), '\" width=\"', str(round((strlen(?label) * 4.9 + 6) * 10) / 10),
+          '\" height=\"15\" rx=\"3\" fill=\"', ?color, '\" fill-opacity=\"0.2\" stroke=\"', ?color, '\" stroke-width=\"0.8\"></rect>'), \"\"),
+        '<a href=\"/part?id=', encode_for_uri(str(?class)), '\">',
+        '<circle cx=\"', str(round((?x) * 10) / 10), '\" cy=\"', str(round((?y) * 10) / 10), '\" r=\"', if(?inner, \"3.4\", \"2.6\"), '\" fill=\"', if(?inner, ?color, \"#ffffff\"),
+        '\" stroke=\"', ?color, '\" stroke-width=\"1.2\"><title>', ?tip, '</title></circle>',
+        '<text x=\"', str(round((?x + 7) * 10) / 10), '\" y=\"', str(round((?y + 3.2) * 10) / 10), '\" font-size=\"', if(?inner || ?isFocus, '9\" font-weight=\"600', '9.5'), '\" fill=\"#222222\">',
+        ?name, '<title>', ?tip, '</title></text></a>') as ?rowSvg)
+    }
+  }
+  bind(xsd:integer(ceil(46 + ?ends * 12.5 + 16)) as ?h)
+  bind(concat(
+    '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 ', str(?h), '\" width=\"100%\" height=\"', str(xsd:integer(ceil(?h * 1.056))), '\" ',
+    'preserveAspectRatio=\"xMidYMin meet\" font-family=\"sans-serif\">',
+    '<desc>The classes of the vocabulary as a tree diagram: top-level classes on the left, each class joined to its parent, colored by top-level class.</desc>',
+    '<rect x=\"0\" y=\"0\" width=\"800\" height=\"', str(?h), '\" fill=\"#ffffff\"></rect>',
+    '<rect x=\"14\" y=\"8\" width=\"772\" height=\"', str(?h - 16), '\" rx=\"6\" fill=\"none\" stroke=\"#bbbbbb\" stroke-width=\"1\"></rect>',
+    '<text x=\"26\" y=\"30\" font-size=\"11\" fill=\"#6b6b6b\">all classes in this vocabulary  (', str(?n), ')  |  top-level on the left, each class joined to its parent</text>',
+    '<circle cx=\"556\" cy=\"26.5\" r=\"3.4\" fill=\"#6b6b6b\" stroke=\"#6b6b6b\" stroke-width=\"1.2\"></circle>',
+    '<text x=\"564\" y=\"30\" font-size=\"10\" fill=\"#6b6b6b\">has narrower classes</text>',
+    '<circle cx=\"676\" cy=\"26.5\" r=\"2.6\" fill=\"#ffffff\" stroke=\"#6b6b6b\" stroke-width=\"1.2\"></circle>',
+    '<text x=\"684\" y=\"30\" font-size=\"10\" fill=\"#6b6b6b\">has none</text>',
+    ?body,
+    '</svg>') as ?svg)
+}
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-03T15:07:15.403+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:get-class-tree-svg;
+    npx:supersedes <https://w3id.org/np/RAlkIRdDBvZV8-VtA8ZTcMw38VVCPsImKguoA6Ne4NZYs>;
+    rdfs:label "Get the class tree of an ontology as SVG";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "X0IsFaeQemeG4U5I3+N6EmcueRbCcjP/zb7r4Issjr2odfKUFnY7isYCon10PE0pEf3b9699aYy96Y3geEm3Uy1d0IFNcrZ5LewPiolIe6zk6HPIVLRy49lks8gmtuc1ZWlI6Ov5LXvCofEeFEyvE28o6pXemAf7CA8T1/WmK6A=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

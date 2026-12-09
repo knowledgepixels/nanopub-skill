@@ -1,0 +1,171 @@
+@prefix this: <https://w3id.org/np/RAZ8zRV3pyKJfNaUiW_7hJuvFg1zMCj95bhUVQo46AWJ0> .
+@prefix sub: <https://w3id.org/np/RAZ8zRV3pyKJfNaUiW_7hJuvFg1zMCj95bhUVQo46AWJ0/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-fair-communities-overview a grlc:grlc-query;
+    dct:description "Returns all FAIR Implementation Communities from their latest non-invalidated nanopublications: the community, its type (emerging, mature, domain-specific, cross-domain, specific), its top-level research domains (the SRAO roots its domains fall under, read from the materialized top-level links of the Research domains (SRAO) resource of the FAIR Implementation Space) and the number of its domains (domains are taken from every non-invalidated nanopublication introducing or describing the community), the number of its FIPs (counted as in the FIPs list: FIPs introduced by a FIP nanopublication, without reference FIPs and curator-disapproved ones), and whether it has a reference FIP (rFIP). Example nanopublications are excluded, and so are communities whose newest nanopublication a GO FAIR Foundation curator has disapproved of (npx:disapprovesOf, signed with a curator's key and not invalidated), as in the FSR lists. Curators are the holders of the FAIR Implementation Space's Curator role, read live from the space state (the trust-approved keys of their accounts, nanopub-query repo/spaces); the FIP Wizard applies the same rules with the keys of the curators list https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y instead, which is maintained separately.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get FAIR communities overview";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix prov: <http://www.w3.org/ns/prov#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix schema: <https://schema.org/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix fip: <https://w3id.org/fair/fip/terms/>
+prefix tpff: <https://w3id.org/fair/3pff/>
+prefix search: <http://www.openrdf.org/contrib/lucenesail#>
+
+select ?community (min(?community_label) as ?community_label)
+  (group_concat(distinct if(bound(?ctype_label), str(?ctype), ?no_value); separator=\" \") as ?type_multi_iri)
+  (group_concat(distinct ?ctype_label; separator=\"\\n\") as ?type_label_multi)
+  (min(?domains_iri_x) as ?domains_multi_iri) (min(?domains_lbl_x) as ?domains_label_multi) (coalesce(min(?subdomains_x), 0) as ?subdomains)
+  (coalesce(min(?fips_x), 0) as ?fips)
+  (min(?rfip_x) as ?rfip)
+  (min(?np) as ?np) (\"^\" as ?np_label)
+where {
+  { select ?community ?np ?a where {
+    graph npa:graph {
+      ?np npx:hasNanopubType fip:FAIR-Implementation-Community ; npx:introduces ?community ; npa:hasValidSignatureForPublicKey ?pk ; dct:created ?date ; np:hasAssertion ?a .
+      filter(str(?date) > \"2022\")
+      filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+      filter not exists { ?x npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pk . }
+      filter not exists {
+        ?np2 npx:hasNanopubType fip:FAIR-Implementation-Community ; npx:introduces ?community ; npa:hasValidSignatureForPublicKey ?pk2 ; dct:created ?date2 .
+        filter not exists { ?x2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKey ?pk2 . }
+        filter(?date2 > ?date)
+      }
+    }
+    { select (concat(\" \", group_concat(distinct ?cur_pkh; separator=\" \"), \" \") as ?curator_pkhs) where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?cur_agent .
+        ?cur_acct a npa:AccountState ; npa:agent ?cur_agent ; npa:pubkey ?cur_pkh .
+      }
+    }
+  } }
+    filter not exists {
+      graph ?dac { ?disapproverc npx:disapprovesOf ?np . }
+      graph npa:graph { ?dnpc np:hasAssertion ?dac ; npa:hasValidSignatureForPublicKeyHash ?dpkc . filter not exists { ?dxc npx:invalidates ?dnpc ; npa:hasValidSignatureForPublicKeyHash ?dpkc . } }
+      filter(contains(?curator_pkhs, concat(\" \", ?dpkc, \" \")))
+    }
+  } }
+  graph ?a {
+    ?community rdfs:label ?community_label .
+    optional { ?community a ?ctype . filter(?ctype != fip:FAIR-Implementation-Community && strstarts(str(?ctype), \"https://w3id.org/fair/fip/terms/\")) }
+  }
+  optional { { select ?ctype (min(?ctl) as ?ctype_label) where {
+    ?ctype rdfs:subClassOf fip:FAIR-Implementation-Community .
+    graph npa:graph { ?ctnp npx:introduces ?ctype ; np:hasAssertion ?cta . }
+    graph ?cta { ?ctype rdfs:label ?ctl . }
+  } group by ?ctype } }
+  optional { { select ?community (group_concat(distinct str(?top); separator=\" \") as ?domains_iri_x) (group_concat(distinct ?top_label; separator=\"\\n\") as ?domains_lbl_x) (count(distinct ?domain2) as ?subdomains_x) where {
+    graph npa:graph { ?cnp2 npx:hasNanopubType fip:FAIR-Implementation-Community ; np:hasAssertion ?ca2 ; npa:hasValidSignatureForPublicKey ?cpk2 . filter not exists { ?cx2 npx:invalidates ?cnp2 ; npa:hasValidSignatureForPublicKey ?cpk2 . } }
+    graph npa:graph { ?cnp2 npx:introduces|npx:describes ?community . }
+    graph ?ca2 { ?community fip:has-research-domain ?domain2 . }
+    optional {
+      graph npa:graph {
+    ?srao_np npx:describes <https://w3id.org/spaces/FAIR-Implementation-Space/r/research-domains> ;
+      npa:hasValidSignatureForPublicKeyHash \"9069576dbf1967483c9a3095fb8a7c38b4770974a1733c681d5969e14e455e2b\" ;
+      np:hasAssertion ?srao_a .
+    filter not exists { ?srao_x npx:invalidates ?srao_np ; npa:hasValidSignatureForPublicKeyHash \"9069576dbf1967483c9a3095fb8a7c38b4770974a1733c681d5969e14e455e2b\" . }
+      }
+      graph ?srao_a {
+        { ?domain2 skos:broaderTransitive ?top . ?top skos:topConceptOf <https://w3id.org/spaces/FAIR-Implementation-Space/r/research-domains> . }
+        union { ?domain2 skos:topConceptOf <https://w3id.org/spaces/FAIR-Implementation-Space/r/research-domains> . bind(?domain2 as ?top) }
+        ?top rdfs:label ?top_label .
+      }
+    }
+  } group by ?community } }
+  optional {
+    { select ?community (count(distinct ?fip) as ?fips_x) where {
+      graph npa:graph {
+        ?fipnp npx:hasNanopubType fip:FAIR-Implementation-Profile ; npx:introduces ?fip ; npa:hasValidSignatureForPublicKey ?fpk ; np:hasAssertion ?fa .
+        filter not exists { ?fipnp npx:hasNanopubType fip:Reference-FAIR-Implementation-Profile . }
+        filter not exists { ?fipnp npx:hasNanopubType npx:ExampleNanopub . }
+        filter not exists { ?fx npx:invalidates ?fipnp ; npa:hasValidSignatureForPublicKey ?fpk . }
+      }
+      graph ?fa { ?fip a fip:FAIR-Implementation-Profile ; rdfs:label ?fip_label ; fip:declared-by ?community . }
+    { select (concat(\" \", group_concat(distinct ?cur_pkh; separator=\" \"), \" \") as ?curator_pkhs) where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?cur_agent .
+        ?cur_acct a npa:AccountState ; npa:agent ?cur_agent ; npa:pubkey ?cur_pkh .
+      }
+    }
+  } }
+    filter not exists {
+      graph ?daf { ?disapproverf npx:disapprovesOf ?fipnp . }
+      graph npa:graph { ?dnpf np:hasAssertion ?daf ; npa:hasValidSignatureForPublicKeyHash ?dpkf . filter not exists { ?dxf npx:invalidates ?dnpf ; npa:hasValidSignatureForPublicKeyHash ?dpkf . } }
+      filter(contains(?curator_pkhs, concat(\" \", ?dpkf, \" \")))
+    }
+    } group by ?community }
+  }
+  optional {
+    { select distinct ?community ?rfip_x where {
+      graph npa:graph {
+        ?rnp npx:hasNanopubType fip:Reference-FAIR-Implementation-Profile ; npx:introduces ?rfip ; npa:hasValidSignatureForPublicKey ?rpk ; np:hasAssertion ?ra .
+        filter not exists { ?rx npx:invalidates ?rnp ; npa:hasValidSignatureForPublicKey ?rpk . }
+      }
+      graph ?ra { ?rfip a fip:Reference-FAIR-Implementation-Profile ; rdfs:label ?rfip_label ; fip:declared-by ?community . }
+      bind(\"✓\" as ?rfip_x)
+    } }
+  }
+} group by ?community order by ?community_label
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-23T15:19:28Z"^^xsd:dateTime;
+    dct:creator <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot>;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-fair-communities-overview;
+    npx:supersedes <https://w3id.org/np/RA-MZ9YuI_SEoK_TjQjlE9fVQ87PMX7SjeNRiDaMaUF1k>;
+    rdfs:label "Get FAIR communities overview";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzZAkv4Mu1YSUxQMriBnhYunqosX5wpuQ3FjUyzW8wTC51wjCmhsChyhS+mCx7Od+2MTDpdhxDWA+pH1r9AX508X2rIY/sbpMS+pd56e0qKPQ0t4folln1TgamPN9iOlY/yLc2x27AdipWIGXUdtL2iAcb+P/Y5dQS2AkHMS3lP2e5JBL5/bD/10qvTLKvdsqIKts8qjuLpxr9CFbsS2gLjMkXL5D2IsJ0cL5sgmIfS1inLVxIfXrS/OgqYNFqeNznUYCVWfo0g7DKjnjiICz3omeQeJFLYwlJ6PhUhYDQS6O318DGwUCwhnuXbBbwL9evZa2I/0Pwu5xpZdNLYJ5UwIDAQAB";
+    npx:hasSignature "BOInU5XqvHaTdIIQgwcX2mE4ySLZ9amvbAcISH8qAKiAcQ92xajZTgCaOkeIJCVcgQIcQlRx7sQ01P6DsHhPKrGDVaggzYmnGuTCwp9wmyLGwJIoCeRH0WXhMbkOXkZM3nqeXHhkxtOqsFd6OKlOU1U2Wjg3HAzxbwc4rV/HFOz36veGi3hpuihbMMVJfshpwEQhvuB7OHXYchhlUHm573JWkxlKwf3EPCs0w1wgcOGd3CYGS669CbWAgKo0es1jyYbCiRxPRZ1L5o03GsW5D3QeIfUXrYc6+0kUFMhpj3euuzXM9nWs8Qis+Sy/t0l8oHlihJN4Obucdtuqs7H55w==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot> .
+}
+

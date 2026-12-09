@@ -1,0 +1,70 @@
+@prefix this: <https://w3id.org/np/RAc9d0nxzM1OAVgRel5hVMIvhdGB9MAF1Yf9Afw0b9BFM> .
+@prefix sub: <https://w3id.org/np/RAc9d0nxzM1OAVgRel5hVMIvhdGB9MAF1Yf9Afw0b9BFM/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:addAction a gen:ViewResultAction;
+    rdfs:label "add ...";
+    gen:hasActionTemplate <https://w3id.org/np/RAxc3GS1F-2sPvaPhs4vJ0EcNH-YD97nPeBo6i1fqN6ao>;
+    gen:hasActionTemplateTargetField "resource";
+    gen:isVisibleTo gen:EveryoneRole .
+  
+  sub:list-user-story-view a gen:ResourceView, gen:TabularView;
+    dct:isVersionOf <https://w3id.org/np/RAcDNlfPkJ8bi0xK4mlGVKwqoBUUobwyOOP1FQZKCl16w/list-user-story-kind>;
+    dct:title "View of User Stories";
+    rdfs:label "View of User Stories";
+    gen:appliesToInstancesOf gen:Space;
+    gen:governedBy <https://w3id.org/spaces/FAIR2Adapt>;
+    gen:hasStructuralPosition "1.2.userStories";
+    gen:hasViewAction sub:addAction;
+    gen:hasViewQuery <https://w3id.org/np/RAxvs8n7k0cMSsy2LjLoZjs8FZiEvAmH08AK5Iow0LtSY/get-all-us>;
+    gen:hasViewQueryTargetField "void" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0009-0007-7713-900X foaf:name "Marvin Friedl" .
+  
+  this: dct:created "2026-12-03T16:40:17.298Z"^^xsd:dateTime;
+    dct:creator orcid:0009-0007-7713-900X;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:list-user-story-view;
+    npx:introduces <https://w3id.org/np/RAcDNlfPkJ8bi0xK4mlGVKwqoBUUobwyOOP1FQZKCl16w/list-user-story-kind>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    skos:changeNote "update query";
+    prov:wasDerivedFrom <https://w3id.org/np/RAgchWo8CrIofrF509d9vFZgJzO9nrBmcz5qrlnwj8l2I>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RALLhFXriQjVFESflcok4WIpBW5W0Zh9horxrvcACD1Mw/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6nKKLJLqRlne3x0edmCYSr5xQdqM6C1FWZNdRdKZIsZFOmLmkh8dSeoHfQ9j2qws06koRRmIL6eij55oCL67M9/21JmSygbDBmVkBhKCdIMOCJIXSqb+CZIeS05qhZTDjznex8PBAd9pAFIIOW3hhvhA1cNVPlbBL/jWeT6UZ3bU9MKGD9abCZZYQ63/vxX+153bECpVJISzc4YmabntbbYa5xS2vXsJeS2Sn21uKO3A85Rj+PAqLi9DrsmtEjcGtcMxdzmp+DscfR2Zigbwqs9LV3UCITymRqx01QFEgBWRryjzatsArZ+3nUI1jpywt7IRKYhUTy5gCeHY76vlSwIDAQAB";
+    npx:hasSignature "HsZsC+g264ghsOed629gCOVC6TB96jYVNGQvg0FTGhTa3t2AvPm9QYEZxwEH9r2GC2jOrfy4APYVTK6xGBbpaxiuVthDKOSy0rzldOnZP8IGMIjMQrLWsaGiVSpF/R/TzJOLZ3bD0WUdY2g9tom+BHwZbQkqbck6yrDbwxXWxG53KJY6jgv/beLOZth5mNG5WbUqsnVsGxOgzZTXsYXBSVqDTx3GaE2NLCQEOt+5CSeaILVfeAfdoYcYqGi9oAgjwADIRTQVk3TWYi4UWHzLwziGQvrBPF0PV3xEKQz4rY7JtFdBlXfvLzp26wEOFuZeCSsgiGPp7iXYEWTFSB2xiw==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0007-7713-900X .
+  
+  <https://w3id.org/spaces/FAIR2Adapt> nt:hasLabelFromApi "FAIR2Adapt" .
+}
+

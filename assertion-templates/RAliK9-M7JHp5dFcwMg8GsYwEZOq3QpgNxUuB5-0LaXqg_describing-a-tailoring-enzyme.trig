@@ -1,0 +1,516 @@
+@prefix this: <https://w3id.org/np/RAliK9-M7JHp5dFcwMg8GsYwEZOq3QpgNxUuB5-0LaXqg> .
+@prefix sub: <https://w3id.org/np/RAliK9-M7JHp5dFcwMg8GsYwEZOq3QpgNxUuB5-0LaXqg/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  <http://purl.obolibrary.org/obo/CHEBI_15372> rdfs:label "Tetrahydrobiopterin" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_15414> rdfs:label "SAM" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16238> rdfs:label "FAD" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16374> rdfs:label "Menaquinone" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16610> rdfs:label "Lipoamide" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16760> rdfs:label "Methanofuran" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16848> rdfs:label "Coenzyme F420" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_16856> rdfs:label "Glutathione" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_17534> rdfs:label "Tetrahydromethanopterin" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_17621> rdfs:label "Flavin mononucleotide" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_17905> rdfs:label "Coenzyme M" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_17980> rdfs:label "PAPS" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_18248> rdfs:label "Fe" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_18291> rdfs:label "Mn" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_18315> rdfs:label "Pyrroloquinoline quinone" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_20506> rdfs:label "Tetrahydrofolic acid" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_25107> rdfs:label "Mg" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_25372> rdfs:label "Molybdopterin" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_27363> rdfs:label "Zn" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_27470> rdfs:label "Folate" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_28112> rdfs:label "Ni" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_28115> rdfs:label "Methylcobalamin" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_28685> rdfs:label "Mo" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_28694> rdfs:label "Cu" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_28890> rdfs:label "Coenzyme B" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_30408> rdfs:label "FeS" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_30413> rdfs:label "Heme" .
+  
+  <http://purl.obolibrary.org/obo/CHEBI_9532> rdfs:label "Thiamine pyrophosphate" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C126896> rdfs:label "Cytidine triphosphate" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C209> rdfs:label "Adenosine triphosphate" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C285> rdfs:label "Ascorbic acid" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C309> rdfs:label "Biotin" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C384> rdfs:label "Coenzyme A" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C675> rdfs:label "NAD" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C676> rdfs:label "NADP" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C81627> rdfs:label "Pyridoxal phosphate" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C83527> rdfs:label "a-Ketoglutaric acid" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C916> rdfs:label "Coenzyme Q10" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C939> rdfs:label "Cobalamin" .
+  
+  <http://purl.obolibrary.org/obo/RO_0002558> rdfs:label "is supported by the experimental evidence" .
+  
+  <http://purl.org/spar/cito/isDescribedBy> rdfs:label "is described in" .
+  
+  <http://purl.org/spar/datacite/hasDescription> rdfs:label "has the description" .
+  
+  rdf:type rdfs:label "is an instance of" .
+  
+  rdfs:label rdfs:label "has the name" .
+  
+  sub:auxEnzyme a nt:LocalResource;
+    rdfs:label "The auxiliary enzyme" .
+  
+  sub:auxGenpept a nt:ExternalUriPlaceholder;
+    rdfs:label "enter GenPept ID";
+    nt:hasPrefix "https://www.ncbi.nlm.nih.gov/protein/";
+    nt:hasPrefixLabel "GenPept ID";
+    nt:hasRegex "^([A-Z]{3}\\d{5,7}|[A-Z]{2}_\\d{6,9})(\\.\\d+)?$" .
+  
+  sub:auxName a nt:LiteralPlaceholder;
+    rdfs:label "enter the commonly used enzyme name" .
+  
+  sub:auxType a nt:LiteralPlaceholder;
+    rdfs:label "enter enzyme type e.g. O-Methyltransferase" .
+  
+  sub:auxUniprot a nt:ExternalUriPlaceholder;
+    rdfs:label "enter UniProt ID or UniParc ID";
+    nt:hasPrefix "http://purl.uniprot.org/";
+    nt:hasPrefixLabel "UniProt ID or UniParc ID";
+    nt:hasRegex "^(uniprot/([OPQ]\\d[A-Z0-9]{3}\\d|[A-NR-Z]\\d([A-Z][A-Z0-9]{2}\\d){1,2})|uniparc/UPI[A-F0-9]{10})$" .
+  
+  sub:auxWikidata a nt:ExternalUriPlaceholder;
+    rdfs:label "enter Wikidata ID";
+    nt:hasPrefix "http://www.wikidata.org/entity/";
+    nt:hasPrefixLabel "Wikidata ID";
+    nt:hasRegex "^Q\\d+$" .
+  
+  sub:ecNumber a nt:LiteralPlaceholder;
+    rdfs:label "enter EC number, e.g. 2.1.1.79";
+    nt:hasRegex "^[0-9]+(\\.[0-9]+){1,3}$" .
+  
+  sub:enzyme a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "A tailoring enzyme" .
+  
+  sub:enzymeDescription a nt:LongLiteralPlaceholder;
+    rdfs:label "enter a description of the tailoring enzyme" .
+  
+  sub:enzymeName a nt:LiteralPlaceholder;
+    rdfs:label "enter the commonly used enzyme name" .
+  
+  sub:enzymeType a nt:LiteralPlaceholder;
+    rdfs:label "enter enzyme type e.g. O-Methyltransferase" .
+  
+  sub:experimentalEvidence a nt:LiteralPlaceholder;
+    rdfs:label "enter evidence, e.g. In vitro assay" .
+  
+  sub:forbiddenProductSMILES a nt:LiteralPlaceholder;
+    rdfs:label "enter forbidden product SMILES" .
+  
+  sub:genpept a nt:ExternalUriPlaceholder;
+    rdfs:label "enter GenPept ID";
+    nt:hasPrefix "https://www.ncbi.nlm.nih.gov/protein/";
+    nt:hasPrefixLabel "GenPept ID";
+    nt:hasRegex "^([A-Z]{3}\\d{5,7}|[A-Z]{2}_\\d{6,9})(\\.\\d+)?$" .
+  
+  sub:group01 a nt:GroupedStatement;
+    nt:hasStatement sub:st1-10 .
+  
+  sub:group02 a nt:GroupedStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st1-11 .
+  
+  sub:group03 a nt:GroupedStatement;
+    nt:hasStatement sub:st1-12, sub:st1-13 .
+  
+  sub:group04 a nt:GroupedStatement;
+    nt:hasStatement sub:st1-20, sub:st1-21, sub:st1-22, sub:st1-23, sub:st1-24 .
+  
+  sub:group05 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st1-30 .
+  
+  sub:group06 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st1-31 .
+  
+  sub:group07 a nt:GroupedStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st1-40 .
+  
+  sub:group08 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st2-09, sub:st2-10, sub:st2-11, sub:st2-12, sub:st2-20, sub:st2-21,
+      sub:st2-22 .
+  
+  sub:group09 a nt:GroupedStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st3-10, sub:st3-11, sub:st3-12, sub:st3-13, sub:st3-20, sub:st3-21,
+      sub:st3-22, sub:st3-30, sub:st3-40, sub:st3-50, sub:st3-70, sub:st3-71 .
+  
+  sub:inorganicCofactor a nt:RestrictedChoicePlaceholder;
+    rdfs:label "enter inorganic cofactors";
+    nt:possibleValue <http://purl.obolibrary.org/obo/CHEBI_18248>, <http://purl.obolibrary.org/obo/CHEBI_18291>,
+      <http://purl.obolibrary.org/obo/CHEBI_25107>, <http://purl.obolibrary.org/obo/CHEBI_27363>,
+      <http://purl.obolibrary.org/obo/CHEBI_28112>, <http://purl.obolibrary.org/obo/CHEBI_28685>,
+      <http://purl.obolibrary.org/obo/CHEBI_28694>, <http://purl.obolibrary.org/obo/CHEBI_30408> .
+  
+  sub:isIntermediate a nt:LiteralPlaceholder;
+    rdfs:label "is the product an intermediate product?";
+    nt:hasRegex "^(true|false)$" .
+  
+  sub:mibig a nt:ExternalUriPlaceholder;
+    rdfs:label "enter MIBiG ID";
+    nt:hasPrefix "https://bioregistry.io/mibig:";
+    nt:hasPrefixLabel "MIBiG ID";
+    nt:hasRegex "^BGC\\d{7}$" .
+  
+  sub:miteAccession a nt:ExternalUriPlaceholder;
+    rdfs:label "enter MITE Accession ID";
+    nt:hasPrefix "https://mite.lisc.univie.ac.at/repository/";
+    nt:hasPrefixLabel "MITE Accession ID";
+    nt:hasRegex "^MITE\\d{7}$" .
+  
+  sub:organicCofactor a nt:RestrictedChoicePlaceholder;
+    rdfs:label "enter organic cofactors";
+    nt:possibleValue <http://purl.obolibrary.org/obo/CHEBI_15372>, <http://purl.obolibrary.org/obo/CHEBI_15414>,
+      <http://purl.obolibrary.org/obo/CHEBI_16238>, <http://purl.obolibrary.org/obo/CHEBI_16374>,
+      <http://purl.obolibrary.org/obo/CHEBI_16610>, <http://purl.obolibrary.org/obo/CHEBI_16760>,
+      <http://purl.obolibrary.org/obo/CHEBI_16848>, <http://purl.obolibrary.org/obo/CHEBI_16856>,
+      <http://purl.obolibrary.org/obo/CHEBI_17534>, <http://purl.obolibrary.org/obo/CHEBI_17621>,
+      <http://purl.obolibrary.org/obo/CHEBI_17905>, <http://purl.obolibrary.org/obo/CHEBI_17980>,
+      <http://purl.obolibrary.org/obo/CHEBI_18315>, <http://purl.obolibrary.org/obo/CHEBI_20506>,
+      <http://purl.obolibrary.org/obo/CHEBI_25372>, <http://purl.obolibrary.org/obo/CHEBI_27470>,
+      <http://purl.obolibrary.org/obo/CHEBI_28115>, <http://purl.obolibrary.org/obo/CHEBI_28890>,
+      <http://purl.obolibrary.org/obo/CHEBI_30413>, <http://purl.obolibrary.org/obo/CHEBI_9532>,
+      <http://purl.obolibrary.org/obo/NCIT_C126896>, <http://purl.obolibrary.org/obo/NCIT_C209>,
+      <http://purl.obolibrary.org/obo/NCIT_C285>, <http://purl.obolibrary.org/obo/NCIT_C309>,
+      <http://purl.obolibrary.org/obo/NCIT_C384>, <http://purl.obolibrary.org/obo/NCIT_C675>,
+      <http://purl.obolibrary.org/obo/NCIT_C676>, <http://purl.obolibrary.org/obo/NCIT_C81627>,
+      <http://purl.obolibrary.org/obo/NCIT_C83527>, <http://purl.obolibrary.org/obo/NCIT_C916>,
+      <http://purl.obolibrary.org/obo/NCIT_C939> .
+  
+  sub:productSMILES a nt:LiteralPlaceholder;
+    rdfs:label "enter product SMILES" .
+  
+  sub:reaction a nt:LocalResource;
+    rdfs:label "The reaction" .
+  
+  sub:reactionDescription a nt:LongLiteralPlaceholder;
+    rdfs:label "enter additional information about the reaction" .
+  
+  sub:reactionReferences a nt:ExternalUriPlaceholder;
+    rdfs:label "enter DOI e.g. 10.1038/s41589-019-0355-x";
+    nt:hasPrefix "https://doi.org/";
+    nt:hasPrefixLabel "DOI";
+    nt:hasRegex "^10\\.\\d{4,9}/\\S+$" .
+  
+  sub:reactionSMARTS a nt:LiteralPlaceholder;
+    rdfs:label "enter reaction SMARTS";
+    nt:hasRegex "^.+>>.+$" .
+  
+  sub:references a nt:ExternalUriPlaceholder;
+    rdfs:label "enter DOI e.g. 10.26434/chemrxiv-2024-78mtl";
+    nt:hasPrefix "https://doi.org/";
+    nt:hasPrefixLabel "DOI";
+    nt:hasRegex "^10\\.\\d{4,9}/\\S+$" .
+  
+  sub:rhea a nt:ExternalUriPlaceholder;
+    rdfs:label "enter RHEA ID, e.g. 12345";
+    nt:hasPrefix "https://www.rhea-db.org/rhea/";
+    nt:hasPrefixLabel "RHEA ID" .
+  
+  sub:st1-10 rdf:object <https://w3id.org/spaces/biodiversity/r/ontology/tailoringEnzyme>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-11 rdf:object sub:enzymeName;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-12 rdf:object sub:enzymeType;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasEnzymeType>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-13 rdf:object sub:enzymeDescription;
+    rdf:predicate <http://purl.org/spar/datacite/hasDescription>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-20 a nt:OptionalStatement;
+    rdf:object sub:miteAccession;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasMITEAccessionID>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-21 a nt:OptionalStatement;
+    rdf:object sub:uniprot;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasUniProtID>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-22 a nt:OptionalStatement;
+    rdf:object sub:genpept;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasGenPeptID>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-23 a nt:OptionalStatement;
+    rdf:object sub:wikidata;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasWikidataID>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-24 a nt:OptionalStatement;
+    rdf:object sub:mibig;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasMIBiGAccessionID>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-30 rdf:object sub:inorganicCofactor;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasInorganicCofactor>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-31 rdf:object sub:organicCofactor;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasOrganicCofactor>;
+    rdf:subject sub:enzyme .
+  
+  sub:st1-40 rdf:object sub:references;
+    rdf:predicate <http://purl.org/spar/cito/isDescribedBy>;
+    rdf:subject sub:enzyme .
+  
+  sub:st2-09 rdf:object sub:auxEnzyme;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/requiresAuxiliaryEnzyme>;
+    rdf:subject sub:enzyme .
+  
+  sub:st2-10 rdf:object <https://w3id.org/spaces/biodiversity/r/ontology/AuxiliaryEnzyme>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st2-11 rdf:object sub:auxName;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st2-12 rdf:object sub:auxType;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasEnzymeType>;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st2-20 a nt:OptionalStatement;
+    rdf:object sub:auxUniprot;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasUniProtID>;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st2-21 a nt:OptionalStatement;
+    rdf:object sub:auxGenpept;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasGenPeptID>;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st2-22 a nt:OptionalStatement;
+    rdf:object sub:auxWikidata;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasWikidataID>;
+    rdf:subject sub:auxEnzyme .
+  
+  sub:st3-10 rdf:object sub:reaction;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasReaction>;
+    rdf:subject sub:enzyme .
+  
+  sub:st3-11 rdf:object <https://w3id.org/spaces/biodiversity/r/ontology/Reaction>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:reaction .
+  
+  sub:st3-12 rdf:object sub:reactionSMARTS;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasReactionSMARTS>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-13 rdf:object sub:reactionDescription;
+    rdf:predicate <http://purl.org/spar/datacite/hasDescription>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-20 rdf:object sub:substrateSMILES;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasSubstrateSMILES>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-21 rdf:object sub:productSMILES;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasProductSMILES>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-22 rdf:object sub:isIntermediate;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/isIntermediate>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-30 a nt:OptionalStatement;
+    rdf:object sub:forbiddenProductSMILES;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasForbiddenProductSMILES>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-40 rdf:object sub:tailoringReactionTerm;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasTailoringReactionTerm>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-50 rdf:object sub:experimentalEvidence;
+    rdf:predicate <http://purl.obolibrary.org/obo/RO_0002558>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-60 rdf:object sub:reactionReferences;
+    rdf:predicate <http://purl.org/spar/cito/isDescribedBy>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-70 a nt:OptionalStatement;
+    rdf:object sub:rhea;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasRHEAID>;
+    rdf:subject sub:reaction .
+  
+  sub:st3-71 a nt:OptionalStatement;
+    rdf:object sub:ecNumber;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasECNumber>;
+    rdf:subject sub:reaction .
+  
+  sub:substrateSMILES a nt:LiteralPlaceholder;
+    rdfs:label "enter substrate SMILES" .
+  
+  sub:tailoringReactionTerm a nt:LiteralPlaceholder;
+    rdfs:label "enter tailoring reaction term, e.g. Methylation" .
+  
+  sub:template a nt:AssertionTemplate, nt:UnlistedTemplate;
+    dct:description "Characterizes a non-gatekeeping enzyme involved in natural product biosynthesis.";
+    dct:isVersionOf <https://w3id.org/np/RArzZy2snnFyejqHkDM_6UH8UKctBDbrIaTencNefwA3I/templateKind>;
+    rdfs:label "Describing a tailoring enzyme";
+    gen:governedBy <https://w3id.org/spaces/zdouclab>;
+    nt:hasNanopubLabelPattern "Enzyme ${enzymeName} is a ${enzymeDescription}";
+    nt:hasStatement sub:group01, sub:group02, sub:group03, sub:group04, sub:group05, sub:group06,
+      sub:group07, sub:group08, sub:group09, sub:st1-10, sub:st1-11, sub:st1-12, sub:st1-13,
+      sub:st1-20, sub:st1-21, sub:st1-22, sub:st1-23, sub:st1-24, sub:st1-30, sub:st1-31,
+      sub:st1-40, sub:st2-09, sub:st2-10, sub:st2-11, sub:st2-12, sub:st2-20, sub:st2-21,
+      sub:st2-22, sub:st3-10, sub:st3-11, sub:st3-12, sub:st3-13, sub:st3-20, sub:st3-21,
+      sub:st3-22, sub:st3-30, sub:st3-40, sub:st3-50, sub:st3-60, sub:st3-70, sub:st3-71;
+    nt:hasTag "naturalProducts" .
+  
+  sub:uniprot a nt:ExternalUriPlaceholder;
+    rdfs:label "enter UniProt ID or UniParc ID";
+    nt:hasPrefix "http://purl.uniprot.org/";
+    nt:hasPrefixLabel "UniProt ID or UniParc ID";
+    nt:hasRegex "^(uniprot/([OPQ]\\d[A-Z0-9]{3}\\d|[A-NR-Z]\\d([A-Z][A-Z0-9]{2}\\d){1,2})|uniparc/UPI[A-F0-9]{10})$" .
+  
+  sub:wikidata a nt:ExternalUriPlaceholder;
+    rdfs:label "enter Wikidata ID";
+    nt:hasPrefix "http://www.wikidata.org/entity/";
+    nt:hasPrefixLabel "Wikidata ID";
+    nt:hasRegex "^Q\\d+$" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/AuxiliaryEnzyme> rdfs:label "Auxiliary Enzyme" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/Reaction> rdfs:label "Reaction" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasECNumber> rdfs:label "has EC number" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasEnzymeType> rdfs:label "is enzyme of type" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasForbiddenProductSMILES> rdfs:label
+      "has the forbidden product" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasGenPeptID> rdfs:label "has GenPept ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasInorganicCofactor> rdfs:label
+      "needs the inorganic cofactor" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasMIBiGAccessionID> rdfs:label "has MIBiG ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasMITEAccessionID> rdfs:label "has MITE Accession ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasOrganicCofactor> rdfs:label "needs the organic cofactor" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasProductSMILES> rdfs:label "has the product SMILES" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasRHEAID> rdfs:label "has RHEA ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasReaction> rdfs:label "catalyzes the reaction" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasReactionSMARTS> rdfs:label "has the reaction SMARTS" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasSubstrateSMILES> rdfs:label "has the substrate SMILES" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasTailoringReactionTerm> rdfs:label
+      "is a tailoring reaction of type" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasUniProtID> rdfs:label "has UniProt ID or UniParc ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasWikidataID> rdfs:label "has Wikidata ID" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/isIntermediate> rdfs:label "has an intermediate product" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/requiresAuxiliaryEnzyme> rdfs:label
+      "requires the auxiliary enzyme" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/tailoringEnzyme> rdfs:label "Tailoring Enzyme" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-6534-6609 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-6482-7206 foaf:name "Susanna Kummer" .
+  
+  this: dct:created "2026-11-29T21:42:22.789Z"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-6482-7206;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:template;
+    npx:introduces <https://w3id.org/np/RArzZy2snnFyejqHkDM_6UH8UKctBDbrIaTencNefwA3I/templateKind>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Describing a tailoring enzyme";
+    skos:changeNote "corrected reactionRef & EC number regex";
+    prov:wasDerivedFrom <https://w3id.org/np/RAOR0mm3TrFRvXWVXP0a0c3k_DUL8FhaknxXf4VdHHyp4>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv3qWg92NsT4k03QCtoR7f2kqamIPIQbHVQOzlLTMyFbid8EmeT7yp8LIQBMvh5CoGamIpMkUgW0bOto2UzJUVCmYLlse8g0mO/Qd/AfJZLhjqrFWZ84vimwcWE1//woyiQF6yydh+ZzNu02XNDw8AagyFh8WFSclO41evJDqWq/ZDcNtOA+pBfF6B2R14KICB210EK3ZmWkN2dt1qlMtuliTZdAE0Agp8oIpG3H4I2Ozb+WwW5HF1ffo0FtQmYin0r8lQCb5vO5s7EYA1hUJ1/FIXMVNv8oVaSujIRgm0i95HrLL+UP74s6jRfTVIC5vGliPWYoKV3pPc6hfg9O5WwIDAQAB";
+    npx:hasSignature "GHkpUsFR3eCr/CLcyscMHanYzUxiEqiHlvTIji9Unt/Tqg5fGIQ3jmKMWbf/T2x9vD4WaWbYBca+tqVeboB7dDtKmPIjzyaKVZ1MHIzfTL9f3orpxVlaFqjjvmGI/4CxmvTP/LOCmr3GYbfkWKaVcpShJIIn9Jqv5C9WXi/1nQ9YbgoDx2asgNpgFbVBRfcnJtKvDxHWIL8dQA7/muDjSsKohcmQp6JuxTbQzHZAiUyM/L/bz1fJgjPw6fOxXaB8v9p4xqy0pc9+SBPSFUnlUgMB5fM7g26U+QtNM19j6XEXAbt0d6Omg112t8zPVdsSFPNqyluPXGUEuaLmr/HyDQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0008-6482-7206 .
+  
+  <https://w3id.org/spaces/zdouclab> nt:hasLabelFromApi "ZdoucLab - Describes the activities of the ZdoucLab group at the University of Vienna." .
+}
+

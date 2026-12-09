@@ -1,0 +1,152 @@
+@prefix this: <https://w3id.org/np/RAUjRZhm-5g9DpUhjPLUnwwvsOGZKVRGNe5yyjkZVWyfw> .
+@prefix sub: <https://w3id.org/np/RAUjRZhm-5g9DpUhjPLUnwwvsOGZKVRGNe5yyjkZVWyfw/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:fair_community_search_by_domain a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Full-text search for FAIR communities restricted by domain Since 2026-11-24, curators are the holders of the FAIR Implementation Space's Curator role, read live from the space state (the trust-approved keys of their accounts, nanopub-query repo/spaces), as in the space's own lists and the FIP Wizard's other queries; before, this query read the keys of the curators list https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "FAIR community search by domain";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/text>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix fip: <https://w3id.org/fair/fip/terms/>
+prefix search: <http://www.openrdf.org/contrib/lucenesail#>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+
+select distinct ?np ?community ?label ?comment ?date (group_concat(distinct ?domain; separator=\" \") as ?domains) ?qualifier (max(?score) as ?maxscore) (count(distinct ?fip) as ?fipcount) where {
+  { select (concat(\" \", group_concat(distinct ?cur_pkh; separator=\" \"), \" \") as ?curator_pkhs) where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?cur_agent .
+        ?cur_acct a npa:AccountState ; npa:agent ?cur_agent ; npa:pubkey ?cur_pkh .
+      }
+    }
+  } }
+
+  
+  graph npa:graph {
+    ?np rdfs:label ?label ;
+      npa:hasValidSignatureForPublicKey ?pubkey ;
+      dct:created ?date ;
+      npx:hasNanopubType fip:FAIR-Implementation-Community ;
+      npx:introduces ?community ;
+      np:hasAssertion ?a .
+    ?np dct:created ?date . filter(str(?date) > \"2022\")
+    filter(strends(str(?date), \"Z\"))
+    filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pubkey . }
+  }
+  ?np search:matches [
+    search:query ?_query ;
+    search:property npa:hasFilterLiteral ;
+    search:score ?score ;
+    search:snippet ?snippet ] .
+  service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/6a09747868afc83837e38d1bac79362fbcc3e2032cff2f2d244f4e24cbd085c6> {  # (https://w3id.org/fair/fip/terms/FAIR-Implementation-Community)
+    graph ?a {
+     ?community a fip:FAIR-Implementation-Community ;
+        rdfs:label ?label ;
+        rdfs:comment ?comment .
+      ?community fip:has-research-domain ?domainx .
+    }
+    graph ?a {
+      ?community fip:has-research-domain ?domain .
+    }
+  }
+  { select (concat(\" \", group_concat(distinct str(?sub_d); separator=\" \"), \" \") as ?subdomains) where { service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/905cd030309991215bfce43c97f07d4084246efc4f9e98db2cd600425f1e0e3d> {
+  graph npa:graph {
+    ?srao_np npx:describes <https://w3id.org/spaces/FAIR-Implementation-Space/r/research-domains> ;
+      npa:hasValidSignatureForPublicKeyHash \"9069576dbf1967483c9a3095fb8a7c38b4770974a1733c681d5969e14e455e2b\" ;
+      np:hasAssertion ?srao_a .
+    filter not exists { ?srao_x npx:invalidates ?srao_np ; npa:hasValidSignatureForPublicKeyHash \"9069576dbf1967483c9a3095fb8a7c38b4770974a1733c681d5969e14e455e2b\" . }
+  }
+    graph ?srao_a { ?sub_d rdfs:subClassOf* ?_domain_iri . }
+  } } }
+  filter(contains(?subdomains, concat(\" \", str(?domainx), \" \")))
+  optional { service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/cd51a3ac3e109fd12aacd5a324e14ebff644ce209c916e4250a3f50c2ddf0051> {  # (http://purl.org/nanopub/x/qualifies)
+    graph ?qa {
+      ?qualifier npx:qualifies ?np .
+    }
+    graph npa:graph {
+      ?qualification_np np:hasAssertion ?qa ;
+        npa:hasValidSignatureForPublicKeyHash ?qpubkey .
+      filter not exists { ?qualification_npx npx:invalidates ?qualification_np ; npa:hasValidSignatureForPublicKeyHash ?qpubkey . }
+    }
+  }
+  filter(contains(?curator_pkhs, concat(\" \", ?qpubkey, \" \"))) }
+  optional { service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/92efd7a0ea4be4e01ec0817ccec87f975203b30addcc3166a204498ffed73b66> {  # (https://w3id.org/fair/fip/terms/FAIR-Implementation-Profile)
+    graph ?fa {
+      ?fip fip:declared-by ?community .
+    }
+    graph npa:graph {
+      ?fipnp np:hasAssertion ?fa .
+      ?fipnp npa:hasValidSignatureForPublicKey ?fpubkey .
+      ?fipnp npx:hasNanopubType fip:FAIR-Implementation-Profile .
+      filter not exists { ?fipnpx npx:invalidates ?fipnp ; npa:hasValidSignatureForPublicKey ?fpubkey . }
+    }
+  } }
+  filter not exists { service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/39692876d0a7881c82e9a2cb6dc8859fb16fa69fb41cea2ace2f8fa70bc52aed> {  # (http://purl.org/nanopub/x/disapprovesOf)
+    graph ?da {
+      ?disapprover npx:disapprovesOf ?np .
+    }
+    graph npa:graph {
+      ?disapproval_np np:hasAssertion ?da ;
+        npa:hasValidSignatureForPublicKeyHash ?dpubkey .
+      filter not exists { ?disapproval_npx npx:invalidates ?disapproval_np ; npa:hasValidSignatureForPublicKeyHash ?dpubkey . }
+    }
+  }
+  filter(contains(?curator_pkhs, concat(\" \", ?dpubkey, \" \"))) }
+}
+group by ?np ?community ?label ?comment ?date ?qualifier
+order by desc(?maxscore)""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-24T13:17:30.161Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:fair_community_search_by_domain;
+    npx:supersedes <https://w3id.org/np/RAF9vTkBbNRod78lABDGPFKzKAyJ7WukB15UIicllyTLw>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    skos:changeNote "Use curator space role as filter";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD4Wj537OijfOWVtsHMznuXKISqBhtGDQZfdO6pbb4hg9EHMcUFGTLbWaPrP783PHv8HMAAPjvEkHLaOHMIknqhaIa5236lfBO3r+ljVdYBElBcLvROmwG+ZGtmPNZf7lMhI15xf5TfoaSa84AFRd5J2EXekK6PhaFQhRm1IpSYtwIDAQAB";
+    npx:hasSignature "50ldHdz2CCo5kq7Hf3aGlVJmwDTuG0Fr3It/ueuuEDZ1DqAvpjMH4MOPinwiL5R1MtSDVgwZQPyuZiY+bbbEocMizwpqluTzE7SYN2onhFO6WDZtBY6hpzGl+Ukk/G1tCzfFMq0VXM/N7ONpmtIhISRBE1/x/GO/JfsM/CB0Pzk=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

@@ -1,0 +1,101 @@
+@prefix this: <https://w3id.org/np/RAAEvsYy_YpvWlIqAJorwiKY4fQy2GQjRlPhI16orjzcc> .
+@prefix sub: <https://w3id.org/np/RAAEvsYy_YpvWlIqAJorwiKY4fQy2GQjRlPhI16orjzcc/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-property-usage a grlc:grlc-query;
+    dct:description "Given a property (?_term_iri, target field 'term'), this query lists the statements that use it as a predicate in the assertions of nanopublications: subject, value, who created the nanopublication and when, newest first. Nanopublications invalidated by their own key and example nanopublications are left out. Subjects and values are labelled by their own label in the assertion, else by the label Nanodash looked up when the nanopublication was made, else (for subjects) by the nanopublication's label, else by the IRI's local name; literal values are shown as they are.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the statements that use a property";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+
+select ?subject ?subject_label ?value ?value_label ?by ?by_label ?date ?np (\"^\" as ?np_label) where {
+  {
+    select ?subject ?value ?np ?date
+           (strafter(min(?slabRanked), '|') as ?subject_label)
+           (strafter(min(?vlabRanked), '|') as ?value_label)
+           (min(?byRanked) as ?byWin)
+    where {
+      graph ?a { ?subject ?_term_iri ?value . }
+      graph npa:graph {
+        ?np np:hasAssertion ?a ;
+            np:hasPublicationInfo ?i ;
+            npa:hasValidSignatureForPublicKeyHash ?pk ;
+            dct:created ?date .
+        filter not exists { ?inv npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash ?pk . }
+        filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+      }
+      optional { graph ?a { ?subject rdfs:label|skos:prefLabel|dct:title ?sl1 } }
+      optional { graph ?i { ?subject nt:hasLabelFromApi ?sl2 } }
+      optional { graph npa:graph { ?np rdfs:label ?npl } }
+      optional { graph ?a { ?value rdfs:label|skos:prefLabel|dct:title ?vl1 } }
+      optional { graph ?i { ?value nt:hasLabelFromApi ?vl2 } }
+      optional { graph ?i { ?np dct:creator ?by0 . optional { ?by0 foaf:name ?byName } } }
+      # labels: the subject's own label, else the label the form looked up, else the
+      # nanopublication's label, else the local name; for values the same, and a literal
+      # value is shown as it is
+      bind(if(bound(?sl1), concat('1|', str(?sl1)),
+           if(bound(?sl2), concat('2|', if(contains(str(?sl2), ' - '), strbefore(str(?sl2), ' - '), str(?sl2))),
+           if(bound(?npl), concat('3|', str(?npl)),
+              concat('4|', replace(str(?subject), '^.*[/#]', ''))))) as ?slabRanked)
+      bind(if(!isIRI(?value), concat('0|', str(?value)),
+           if(bound(?vl1), concat('1|', str(?vl1)),
+           if(bound(?vl2), concat('2|', if(contains(str(?vl2), ' - '), strbefore(str(?vl2), ' - '), str(?vl2))),
+              concat('4|', replace(str(?value), '^.*[/#]', ''))))) as ?vlabRanked)
+      bind(if(bound(?by0), concat(str(?by0), '|', coalesce(str(?byName), replace(str(?by0), '^.*[/#]', ''))), ?unbound) as ?byRanked)
+    } group by ?subject ?value ?np ?date
+  }
+  bind(if(bound(?byWin), iri(strbefore(?byWin, '|')), ?unbound) as ?by)
+  bind(strafter(?byWin, '|') as ?by_label)
+}
+order by desc(?date) ?subject_label""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-07T08:46:34.771+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-property-usage;
+    rdfs:label "Get the statements that use a property";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "nglMCrtIg4FCOL2jKtfA0wRXcqH/Pcc13TVyQ+nQvbtJim+0F6tyOCM45Ez89LTFnRXq6R5HwNIWo60SgS2JCuPHLuHvhHTGc5yRYoRmDtz7Se27RlMspUeRH4P0UzmL2+DlUMfVKVRX5O0yoDZdvUZMBPa4RgPAlDRIUR/0KfY=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

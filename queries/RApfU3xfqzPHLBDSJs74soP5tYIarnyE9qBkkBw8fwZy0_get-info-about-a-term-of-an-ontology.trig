@@ -1,0 +1,260 @@
+@prefix this: <https://w3id.org/np/RApfU3xfqzPHLBDSJs74soP5tYIarnyE9qBkkBw8fwZy0> .
+@prefix sub: <https://w3id.org/np/RApfU3xfqzPHLBDSJs74soP5tYIarnyE9qBkkBw8fwZy0/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-ontology-term-info a grlc:grlc-query;
+    dct:description "Given a term of an OWL ontology or RDF vocabulary (a class, a property or an individual) and the resource maintaining it, this query returns the term's details as property-value rows for an info card on its part page: name, definition, type, status, superclasses, super-properties, domain, range, inverse, equivalent and related terms, see-also links, what it is part of, the terms whose definitions link to it (sub-classes, sub-properties, the properties having it as domain or range, related terms), who created it and the nanopublication that defines it. The term is given by ?_term_iri (target field 'term'). The maintaining resource is the 'context' Nanodash fills in on a part page; the role-holders of the space maintaining it decide, as they do for the part page itself, which nanopublication defines the term: the newest one introducing, describing or embedding it that one of them signed and none of them invalidated. Links from other terms count only if they are in those terms' current definitions under the same rule. Both dct:isPartOf and dct:partOf are read as 'part of'. Literals appear as text and IRIs as links labelled by the companion label column, with labels looked up from the linked terms' own definitions, from the labels Nanodash looked up when the nanopublication was made, or else the IRI's local name.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get info about a term of an ontology";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+
+select ?Property_noheader ?Property_label
+       (group_concat(replace(str(?val), '[\\r\\n]+', ' '); separator='\\n') as ?Value_multi_val_noheader)
+       (group_concat(replace(str(?vallabel), '[\\r\\n]+', ' '); separator='\\n') as ?Value_label_multi)
+where {
+  {
+    select ?ord ?Property_noheader ?Property_label ?val (strafter(min(?vallabelRanked), '|') as ?vallabel) where {
+      # The public key hashes of the role-holders of the space maintaining the page's resource
+      # (filled in by Nanodash as 'context'), fetched once: they decide which nanopublication
+      # defines the term, as they do for the part page itself.
+      service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+        select (group_concat(distinct ?mpk; separator=' ') as ?pubkeys) where {
+          values ?__context_multi_iri {}
+          graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?stateG . }
+          graph ?stateG {
+            ?__context_multi_iri npa:isMaintainedBy? ?space .
+            ?ri a gen:RoleInstantiation ; npa:forSpace ?space ; npa:forAgent ?agent .
+            ?acct a npa:AccountState ; npa:agent ?agent ; npa:pubkey ?mpk .
+          }
+        }
+      }
+      # The defining nanopublication: the newest one introducing, describing or embedding the
+      # term that a role-holder signed and no role-holder invalidated.
+      graph npa:graph {
+        ?dnp (npx:introduces|npx:describes|npx:embeds) ?_term_iri ;
+             npa:hasValidSignatureForPublicKeyHash ?dpk ;
+             dct:created ?ddate ;
+             np:hasAssertion ?da .
+      }
+      filter(contains(?pubkeys, ?dpk))
+      filter not exists {
+        graph npa:graph { ?inv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?ipk . }
+        filter(contains(?pubkeys, ?ipk))
+      }
+      filter not exists {
+        graph npa:graph {
+          ?dnp2 (npx:introduces|npx:describes|npx:embeds) ?_term_iri ;
+                npa:hasValidSignatureForPublicKeyHash ?dpk2 ;
+                dct:created ?ddate2 .
+        }
+        filter(contains(?pubkeys, ?dpk2))
+        filter(?ddate2 > ?ddate || (?ddate2 = ?ddate && str(?dnp2) > str(?dnp)))
+        filter not exists {
+          graph npa:graph { ?inv2 npx:invalidates ?dnp2 ; npa:hasValidSignatureForPublicKeyHash ?ipk2 . }
+          filter(contains(?pubkeys, ?ipk2))
+        }
+      }
+      {
+        graph ?da { ?_term_iri rdfs:label|skos:prefLabel ?v }
+        bind(1 as ?ord) bind(rdfs:label as ?Property_noheader) bind('Name:' as ?Property_label)
+        bind(if(lang(?v) = '', str(?v), concat(str(?v), ' (', lang(?v), ')')) as ?val) bind('0|' as ?vallabelRanked)
+      } union {
+        graph ?da { ?_term_iri skos:definition|dct:description|rdfs:comment ?v }
+        bind(2 as ?ord) bind(skos:definition as ?Property_noheader) bind('Definition:' as ?Property_label)
+        bind(if(lang(?v) = '', str(?v), concat(str(?v), ' (', lang(?v), ')')) as ?val) bind('0|' as ?vallabelRanked)
+      } union {
+        graph ?da { ?_term_iri rdf:type ?iri }
+        filter(isIRI(?iri) && ?iri not in (owl:DeprecatedClass, gen:WithdrawnTerm))
+        # rdf:Property says nothing an OWL property type does not already say
+        optional {
+          graph ?da { ?_term_iri rdf:type ?moreSpecific . }
+          filter(?moreSpecific in (owl:ObjectProperty, owl:DatatypeProperty, owl:AnnotationProperty))
+        }
+        filter(?iri != rdf:Property || !bound(?moreSpecific))
+        optional {
+          graph npa:graph { ?vnp (npx:introduces|npx:describes) ?iri ; np:hasAssertion ?vaa . }
+          graph ?vaa { ?iri rdfs:label|skos:prefLabel ?vlab }
+        }
+        bind(3 as ?ord) bind(rdf:type as ?Property_noheader) bind('Type:' as ?Property_label)
+        bind(str(?iri) as ?val)
+        bind(if(bound(?vlab), concat(if(lang(?vlab) = '' || langMatches(lang(?vlab), 'en'), '1', '2'), '|', str(?vlab)),
+                concat('3|', replace(str(?iri), '^.*[/#]', ''))) as ?vallabelRanked)
+      } union {
+        {
+          graph ?da { ?_term_iri rdf:type ?iri }
+          filter(?iri in (owl:DeprecatedClass, gen:WithdrawnTerm))
+          bind(if(?iri = gen:WithdrawnTerm, 'withdrawn', 'deprecated') as ?status)
+        } union {
+          graph ?da { ?_term_iri owl:deprecated ?dep }
+          filter(str(?dep) = 'true')
+          bind(owl:deprecated as ?iri) bind('deprecated' as ?status)
+        }
+        bind(4 as ?ord) bind(owl:deprecated as ?Property_noheader) bind('Status:' as ?Property_label)
+        bind(str(?iri) as ?val) bind(concat('1|', ?status) as ?vallabelRanked)
+      } union {
+        {
+          graph ?da { ?_term_iri rdfs:subClassOf ?iri }
+          bind(5 as ?ord) bind(rdfs:subClassOf as ?Property_noheader) bind('Subclass of:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri rdfs:subPropertyOf ?iri }
+          bind(6 as ?ord) bind(rdfs:subPropertyOf as ?Property_noheader) bind('Sub-property of:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri rdfs:domain ?iri }
+          bind(7 as ?ord) bind(rdfs:domain as ?Property_noheader) bind('Domain:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri rdfs:range ?iri }
+          bind(8 as ?ord) bind(rdfs:range as ?Property_noheader) bind('Range:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri owl:inverseOf ?iri }
+          bind(9 as ?ord) bind(owl:inverseOf as ?Property_noheader) bind('Inverse of:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri owl:equivalentClass|owl:equivalentProperty|owl:sameAs|skos:exactMatch ?iri }
+          bind(10 as ?ord) bind(owl:equivalentClass as ?Property_noheader) bind('Same as:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri skos:closeMatch|skos:relatedMatch|skos:broadMatch|skos:narrowMatch|skos:related ?iri }
+          bind(11 as ?ord) bind(skos:relatedMatch as ?Property_noheader) bind('Related to:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri rdfs:seeAlso ?iri }
+          bind(12 as ?ord) bind(rdfs:seeAlso as ?Property_noheader) bind('See also:' as ?Property_label)
+        } union {
+          graph ?da { ?_term_iri dct:isPartOf|dct:partOf|rdfs:isDefinedBy|skos:inScheme ?iri }
+          bind(13 as ?ord) bind(dct:isPartOf as ?Property_noheader) bind('Part of:' as ?Property_label)
+        }
+        filter(isIRI(?iri))
+        optional {
+          graph npa:graph { ?vnp (npx:introduces|npx:describes) ?iri ; np:hasAssertion ?vaa . }
+          graph ?vaa { ?iri rdfs:label|skos:prefLabel|dct:title ?vlab }
+        }
+        optional {
+          graph npa:graph { ?lnp (npx:introduces|npx:describes|npx:embeds) ?_term_iri ; np:hasAssertion ?da ; np:hasPublicationInfo ?lpi . }
+          graph ?lpi { ?iri nt:hasLabelFromApi ?alab }
+        }
+        # a link to a nanopublication shows its label
+        optional { graph npa:graph { ?iri np:hasAssertion ?iriA ; rdfs:label ?nplab . } }
+        bind(str(?iri) as ?val)
+        bind(if(bound(?vlab), concat(if(lang(?vlab) = '' || langMatches(lang(?vlab), 'en'), '1', '2'), '|', str(?vlab)),
+             if(bound(?alab), concat('3|', if(contains(str(?alab), ' - '), strbefore(str(?alab), ' - '), str(?alab))),
+             if(bound(?nplab), concat('3|', str(?nplab)),
+                concat('4|', replace(str(?iri), '^.*[/#]', ''))))) as ?vallabelRanked)
+      } union {
+        # Links into the term from other terms whose definitions the same role-holders published
+        {
+          graph ?sa { ?src rdfs:subClassOf ?_term_iri }
+          bind(14 as ?ord) bind(rdfs:subClassOf as ?Property_noheader) bind('Sub-classes:' as ?Property_label)
+        } union {
+          graph ?sa { ?src rdfs:subPropertyOf ?_term_iri }
+          bind(15 as ?ord) bind(rdfs:subPropertyOf as ?Property_noheader) bind('Sub-properties:' as ?Property_label)
+        } union {
+          graph ?sa { ?src rdfs:domain ?_term_iri }
+          bind(16 as ?ord) bind(rdfs:domain as ?Property_noheader) bind('Domain of:' as ?Property_label)
+        } union {
+          graph ?sa { ?src rdfs:range ?_term_iri }
+          bind(17 as ?ord) bind(rdfs:range as ?Property_noheader) bind('Range of:' as ?Property_label)
+        } union {
+          graph ?sa { ?src skos:closeMatch|skos:relatedMatch|skos:broadMatch|skos:narrowMatch|skos:related ?_term_iri }
+          bind(11 as ?ord) bind(skos:relatedMatch as ?Property_noheader) bind('Related to:' as ?Property_label)
+        }
+        graph npa:graph {
+          ?srcnp np:hasAssertion ?sa ;
+                 (npx:introduces|npx:describes|npx:embeds) ?src ;
+                 npa:hasValidSignatureForPublicKeyHash ?srcpk ;
+                 dct:created ?srcdate .
+        }
+        optional { graph ?sa { ?src rdfs:label|skos:prefLabel ?slab } }
+        bind(str(?src) as ?val)
+        bind(if(bound(?slab), concat(if(lang(?slab) = '' || langMatches(lang(?slab), 'en'), '1', '2'), '|', str(?slab)),
+                concat('4|', replace(str(?src), '^.*[/#]', ''))) as ?vallabelRanked)
+      } union {
+        graph npa:graph { ?cnp (npx:introduces|npx:describes|npx:embeds) ?_term_iri ; np:hasAssertion ?da ; np:hasPublicationInfo ?cpi . }
+        graph ?cpi { ?cnp dct:creator ?iri . optional { ?iri foaf:name ?cname } }
+        bind(18 as ?ord) bind(dct:creator as ?Property_noheader) bind('Created by:' as ?Property_label)
+        bind(str(?iri) as ?val)
+        bind(if(bound(?cname), concat('1|', str(?cname)), concat('4|', replace(str(?iri), '^.*[/#]', ''))) as ?vallabelRanked)
+      } union {
+        graph npa:graph { ?iri (npx:introduces|npx:describes|npx:embeds) ?_term_iri ; np:hasAssertion ?da ; dct:created ?cdate . }
+        bind(19 as ?ord) bind(npa:viaNanopub as ?Property_noheader) bind('Defined in:' as ?Property_label)
+        bind(str(?iri) as ?val)
+        bind(concat('1|', substr(replace(str(?iri), '^.*/np/', ''), 1, 10), '… (', substr(str(?cdate), 1, 10), ')') as ?vallabelRanked)
+      }
+      # A link from another term counts only if it is in that term's current definition:
+      # signed by a role-holder, not invalidated, and not followed by a newer such definition.
+      filter(!bound(?srcnp) || (
+        contains(?pubkeys, ?srcpk) &&
+        not exists {
+          graph npa:graph { ?sinv npx:invalidates ?srcnp ; npa:hasValidSignatureForPublicKeyHash ?sipk . }
+          filter(contains(?pubkeys, ?sipk))
+        } &&
+        not exists {
+          graph npa:graph {
+            ?srcnp2 (npx:introduces|npx:describes|npx:embeds) ?src ;
+                    npa:hasValidSignatureForPublicKeyHash ?srcpk2 ;
+                    dct:created ?srcdate2 .
+          }
+          filter(contains(?pubkeys, ?srcpk2))
+          filter(?srcdate2 > ?srcdate || (?srcdate2 = ?srcdate && str(?srcnp2) > str(?srcnp)))
+          filter not exists {
+            graph npa:graph { ?sinv2 npx:invalidates ?srcnp2 ; npa:hasValidSignatureForPublicKeyHash ?sipk2 . }
+            filter(contains(?pubkeys, ?sipk2))
+          }
+        }
+      ))
+    } group by ?ord ?Property_noheader ?Property_label ?val
+  }
+}
+group by ?ord ?Property_noheader ?Property_label
+order by ?ord""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-07T08:46:31.864+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-ontology-term-info;
+    rdfs:label "Get info about a term of an ontology";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "GuBl3PuJ+j5zhkXqccdcNjZ2kIVp4+AJV0ounqeOP2F1lOG5zDbqPoFgnLZBbJa0OX6c3Pxd8e24lBi42+TwUt5c7D5ezbraFDkztfcdHI7CqNZLCnq5j5H8F8rm+27+L+OxBM4UGc4U2ZJq0CIY076LpqMJ/7Fvef7Pdy6mC9Q=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

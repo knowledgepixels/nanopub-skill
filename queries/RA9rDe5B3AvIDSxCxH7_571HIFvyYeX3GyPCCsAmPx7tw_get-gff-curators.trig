@@ -1,0 +1,82 @@
+@prefix this: <https://w3id.org/np/RA9rDe5B3AvIDSxCxH7_571HIFvyYeX3GyPCCsAmPx7tw> .
+@prefix sub: <https://w3id.org/np/RA9rDe5B3AvIDSxCxH7_571HIFvyYeX3GyPCCsAmPx7tw/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-gff-curators a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Returns the curators of the FAIR Implementation Space — the holders of its Curator role — with their names and their trust-approved public keys, read live from the space state (nanopub-query repo/spaces). Same columns as before; until 2026-11-24 this query returned the keys of the curators list https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y instead.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get GFF curators";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+
+select distinct ?facilitatorName ?facilitatorId ?pubkey where {
+  { select distinct ?facilitatorId ?pkh where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?facilitatorId .
+        ?cur_acct a npa:AccountState ; npa:agent ?facilitatorId ; npa:pubkey ?pkh .
+      }
+    }
+  } }
+  graph ?ka { ?kd npx:declaredBy ?facilitatorId ; npx:hasPublicKey ?pubkey . }
+  filter(sha256(str(?pubkey)) = ?pkh)
+  optional {
+    graph npa:graph { ?inp np:hasAssertion ?ia ; npa:hasValidSignatureForPublicKey ?ipk . filter not exists { ?ix npx:invalidates ?inp ; npa:hasValidSignatureForPublicKey ?ipk . } }
+    graph ?ia { ?decl npx:declaredBy ?facilitatorId . ?facilitatorId foaf:name ?facilitatorName . }
+  }
+} order by ?facilitatorName""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-24T13:02:17.523Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-gff-curators;
+    npx:supersedes <https://w3id.org/np/RAx8C6T876q-UMFLkzHVYPUg6svrxj_D98P3n7D-i5lkw>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    skos:changeNote "Apply curator space role";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD4Wj537OijfOWVtsHMznuXKISqBhtGDQZfdO6pbb4hg9EHMcUFGTLbWaPrP783PHv8HMAAPjvEkHLaOHMIknqhaIa5236lfBO3r+ljVdYBElBcLvROmwG+ZGtmPNZf7lMhI15xf5TfoaSa84AFRd5J2EXekK6PhaFQhRm1IpSYtwIDAQAB";
+    npx:hasSignature "8QxlCUKkvd/kNvP+nHwwIHNqKNjbwkj7yxQUDXi12ZDJNn815TaEOUWb3hVnwcYGN3PfvcD9I22vh5NztIH26V+dWB+9cHp+505Ssfefu+GWw4LPwBCWwvJWGYNX6hoGijHsU+aw0fHfIJ1L5CQ0Qj3Hk4x/UknOHI9qlfvqUuE=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

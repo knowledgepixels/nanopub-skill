@@ -1,0 +1,294 @@
+@prefix this: <https://w3id.org/np/RAX0VV4CGl-F4xdMEAtxWIFivzLjmHOMQ3WhBq7xJy7W0> .
+@prefix sub: <https://w3id.org/np/RAX0VV4CGl-F4xdMEAtxWIFivzLjmHOMQ3WhBq7xJy7W0/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:identifier rdfs:label "has the identifier" .
+  
+  <http://qudt.org/schema/qudt/unit> rdfs:label "in the unit" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  <https://theconsilience.io/ns/cv#AxisMismatch> rdfs:label "different quantity axes" .
+  
+  <https://theconsilience.io/ns/cv#ComparisonRefusal> rdfs:label "comparison refusal" .
+  
+  <https://theconsilience.io/ns/cv#NotComparable> rdfs:label "not comparable" .
+  
+  <https://theconsilience.io/ns/cv#QuantityRefused> rdfs:label "quantity could not be read" .
+  
+  <https://theconsilience.io/ns/cv#TypeMismatch> rdfs:label "different claim kinds" .
+  
+  <https://theconsilience.io/ns/cv#axis> rdfs:label "is on the quantity axis" .
+  
+  <https://theconsilience.io/ns/cv#axisOfClaimA> rdfs:label "claim A is on the axis" .
+  
+  <https://theconsilience.io/ns/cv#axisOfClaimB> rdfs:label "claim B is on the axis" .
+  
+  <https://theconsilience.io/ns/cv#claimA> rdfs:label "compares claim A" .
+  
+  <https://theconsilience.io/ns/cv#claimASentence> rdfs:label "claim A's source sentence" .
+  
+  <https://theconsilience.io/ns/cv#claimB> rdfs:label "with claim B" .
+  
+  <https://theconsilience.io/ns/cv#claimBSentence> rdfs:label "claim B's source sentence" .
+  
+  <https://theconsilience.io/ns/cv#condition> rdfs:label "concerns the condition" .
+  
+  <https://theconsilience.io/ns/cv#defectTarget> rdfs:label "concerns" .
+  
+  <https://theconsilience.io/ns/cv#defectType> rdfs:label "is of defect type" .
+  
+  <https://theconsilience.io/ns/cv#hasConditionMismatch> rdfs:label "is refused because a condition differs" .
+  
+  <https://theconsilience.io/ns/cv#hasDefect> rdfs:label "has the defect" .
+  
+  <https://theconsilience.io/ns/cv#hasUnstatedCondition> rdfs:label "is refused because a condition is not stated" .
+  
+  <https://theconsilience.io/ns/cv#outcome> rdfs:label "has the outcome" .
+  
+  <https://theconsilience.io/ns/cv#rule> rdfs:label "under the rule" .
+  
+  <https://theconsilience.io/ns/cv#unstatedIn> rdfs:label "is not stated in the claim" .
+  
+  <https://theconsilience.io/ns/cv#valueInClaimA> rdfs:label "has in claim A the value" .
+  
+  <https://theconsilience.io/ns/cv#valueInClaimB> rdfs:label "has in claim B the value" .
+  
+  sub:axis a nt:ExternalUriPlaceholder;
+    rdfs:label "quantity axis of both claims" .
+  
+  sub:axisA a nt:ExternalUriPlaceholder;
+    rdfs:label "quantity axis of claim A" .
+  
+  sub:axisB a nt:ExternalUriPlaceholder;
+    rdfs:label "quantity axis of claim B" .
+  
+  sub:claimA a nt:ExternalUriPlaceholder;
+    rdfs:label "claim A (the claim IRI its claim card introduces)" .
+  
+  sub:claimB a nt:ExternalUriPlaceholder;
+    rdfs:label "claim B (the claim IRI its claim card introduces)" .
+  
+  sub:defect a nt:LocalResource;
+    rdfs:label "another defect" .
+  
+  sub:defectTarget a nt:LiteralPlaceholder;
+    rdfs:label "what the defect concerns" .
+  
+  sub:defectType a nt:RestrictedChoicePlaceholder;
+    rdfs:label "defect type";
+    nt:possibleValue <https://theconsilience.io/ns/cv#QuantityRefused>, <https://theconsilience.io/ns/cv#TypeMismatch> .
+  
+  sub:differingCondition a nt:ExternalUriPlaceholder;
+    rdfs:label "condition that differs" .
+  
+  sub:identifier a nt:LiteralPlaceholder;
+    rdfs:label "identifier of the record in its source repository" .
+  
+  sub:lackingClaim a nt:ExternalUriPlaceholder;
+    rdfs:label "the claim that does not state it" .
+  
+  sub:mismatch a nt:LocalResource;
+    rdfs:label "a condition that differs" .
+  
+  sub:mismatchRule a nt:LiteralPlaceholder;
+    rdfs:label "rule not met (e.g. CR2)" .
+  
+  sub:mismatchUnit a nt:ExternalUriPlaceholder;
+    rdfs:label "unit of both values (QUDT or cv)" .
+  
+  sub:outcome a nt:RestrictedChoicePlaceholder;
+    rdfs:label "outcome";
+    nt:possibleValue <https://theconsilience.io/ns/cv#AxisMismatch>, <https://theconsilience.io/ns/cv#NotComparable> .
+  
+  sub:refusal a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this refusal" .
+  
+  sub:sentenceA a nt:LongLiteralPlaceholder;
+    rdfs:label "source sentence of claim A" .
+  
+  sub:sentenceB a nt:LongLiteralPlaceholder;
+    rdfs:label "source sentence of claim B" .
+  
+  sub:st01 rdf:object <https://theconsilience.io/ns/cv#ComparisonRefusal>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:refusal .
+  
+  sub:st02 rdf:object sub:identifier;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:refusal .
+  
+  sub:st03 rdf:object sub:claimA;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimA>;
+    rdf:subject sub:refusal .
+  
+  sub:st04 rdf:object sub:claimB;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimB>;
+    rdf:subject sub:refusal .
+  
+  sub:st05 a nt:OptionalStatement;
+    rdf:object sub:axis;
+    rdf:predicate <https://theconsilience.io/ns/cv#axis>;
+    rdf:subject sub:refusal .
+  
+  sub:st06 rdf:object sub:outcome;
+    rdf:predicate <https://theconsilience.io/ns/cv#outcome>;
+    rdf:subject sub:refusal .
+  
+  sub:st10 rdf:object sub:unstated;
+    rdf:predicate <https://theconsilience.io/ns/cv#hasUnstatedCondition>;
+    rdf:subject sub:refusal .
+  
+  sub:st11 rdf:object sub:unstatedCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#condition>;
+    rdf:subject sub:unstated .
+  
+  sub:st12 rdf:object sub:lackingClaim;
+    rdf:predicate <https://theconsilience.io/ns/cv#unstatedIn>;
+    rdf:subject sub:unstated .
+  
+  sub:st13 rdf:object sub:unstatedRule;
+    rdf:predicate <https://theconsilience.io/ns/cv#rule>;
+    rdf:subject sub:unstated .
+  
+  sub:st20 rdf:object sub:mismatch;
+    rdf:predicate <https://theconsilience.io/ns/cv#hasConditionMismatch>;
+    rdf:subject sub:refusal .
+  
+  sub:st21 rdf:object sub:differingCondition;
+    rdf:predicate <https://theconsilience.io/ns/cv#condition>;
+    rdf:subject sub:mismatch .
+  
+  sub:st22 rdf:object sub:mismatchRule;
+    rdf:predicate <https://theconsilience.io/ns/cv#rule>;
+    rdf:subject sub:mismatch .
+  
+  sub:st23 rdf:object sub:valueA;
+    rdf:predicate <https://theconsilience.io/ns/cv#valueInClaimA>;
+    rdf:subject sub:mismatch .
+  
+  sub:st24 rdf:object sub:valueB;
+    rdf:predicate <https://theconsilience.io/ns/cv#valueInClaimB>;
+    rdf:subject sub:mismatch .
+  
+  sub:st25 rdf:object sub:mismatchUnit;
+    rdf:predicate <http://qudt.org/schema/qudt/unit>;
+    rdf:subject sub:mismatch .
+  
+  sub:st30 rdf:object sub:axisA;
+    rdf:predicate <https://theconsilience.io/ns/cv#axisOfClaimA>;
+    rdf:subject sub:refusal .
+  
+  sub:st31 rdf:object sub:axisB;
+    rdf:predicate <https://theconsilience.io/ns/cv#axisOfClaimB>;
+    rdf:subject sub:refusal .
+  
+  sub:st40 rdf:object sub:defect;
+    rdf:predicate <https://theconsilience.io/ns/cv#hasDefect>;
+    rdf:subject sub:refusal .
+  
+  sub:st41 rdf:object sub:defectType;
+    rdf:predicate <https://theconsilience.io/ns/cv#defectType>;
+    rdf:subject sub:defect .
+  
+  sub:st42 rdf:object sub:defectTarget;
+    rdf:predicate <https://theconsilience.io/ns/cv#defectTarget>;
+    rdf:subject sub:defect .
+  
+  sub:st50 a nt:OptionalStatement;
+    rdf:object sub:sentenceA;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimASentence>;
+    rdf:subject sub:refusal .
+  
+  sub:st51 a nt:OptionalStatement;
+    rdf:object sub:sentenceB;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimBSentence>;
+    rdf:subject sub:refusal .
+  
+  sub:st60 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st10, sub:st11, sub:st12, sub:st13 .
+  
+  sub:st61 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st20, sub:st21, sub:st22, sub:st23, sub:st24, sub:st25 .
+  
+  sub:st62 a nt:GroupedStatement, nt:OptionalStatement;
+    nt:hasStatement sub:st30, sub:st31 .
+  
+  sub:st63 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st40, sub:st41, sub:st42 .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A comparison between two claims that was refused, with each reason named. Two claims are compared only if they are on the same quantity axis and every condition the rule set requires is stated for both and matches. Each reason is recorded with IRIs: a condition that one claim does not state (which condition, which claim, under which rule; if both claims lack it, once for each), a condition that differs (which condition, under which rule, its value in claim A and in claim B, and the unit), or the two different quantity axes. Claim A and claim B are the claim IRIs their claim-card nanopublications introduce. A refusal is a statement about what the two claims, as recorded, allow; it is not a judgement of either source. The rule set, code version and content hash of the original verdict are in the provenance.";
+    dct:isVersionOf sub:template;
+    rdfs:label "Consilience: comparison refused";
+    gen:governedBy <https://w3id.org/spaces/consilience>;
+    nt:hasNanopubLabelPattern "Comparison refused: ${identifier}";
+    nt:hasStatement sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06, sub:st10,
+      sub:st11, sub:st12, sub:st13, sub:st20, sub:st21, sub:st22, sub:st23, sub:st24, sub:st25,
+      sub:st30, sub:st31, sub:st40, sub:st41, sub:st42, sub:st50, sub:st51, sub:st60, sub:st61,
+      sub:st62, sub:st63;
+    nt:hasTag "Consilience";
+    nt:hasTargetNanopubType <https://theconsilience.io/ns/cv#ComparisonRefusal> .
+  
+  sub:unstated a nt:LocalResource;
+    rdfs:label "a condition not stated in one claim" .
+  
+  sub:unstatedCondition a nt:ExternalUriPlaceholder;
+    rdfs:label "condition not stated" .
+  
+  sub:unstatedRule a nt:LiteralPlaceholder;
+    rdfs:label "rule that requires it (e.g. CR1)" .
+  
+  sub:valueA a nt:LiteralPlaceholder;
+    rdfs:label "value in claim A";
+    nt:hasDatatype xsd:decimal .
+  
+  sub:valueB a nt:LiteralPlaceholder;
+    rdfs:label "value in claim B";
+    nt:hasDatatype xsd:decimal .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0008-3375-7858 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-3375-7858 foaf:name "Anuja Khatri" .
+  
+  this: dct:created "2026-12-02T18:41:26.727+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-3375-7858;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    npx:supersedes <https://w3id.org/np/RAlb0AYfTHDZRuPbIoidrefXQOkzkv7INTEeJwOYoQFRY>;
+    rdfs:label "Consilience: comparison refused";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnVHdGqFqkAq1UtBF89BhwuND7xVDDNJNFlJ/upzaqxZei7Htg+Y8GV9HivdyuMjli59WSDrTnpJHMRjSWC8Ha/uTyapbpF5c/500BOqctLzuc01pxjPqFhyfSo5UCK6XIVcqTfCJ6Y5IAmkVblpChBIfBZed01azfvOlSSAkVkJHnWWvMp3ejkRcp0WNrq8LSMKdvHlX55zQZ34fzm952YBAwoEqJcoyNy2CrtYRseneI+NQ7g3sdvtEh8KxfabWKGjAvdWfIh4h3wDhoG+bsXGx5dsFCdrAdRkJZ2KmP2UByyKc56/p8vTLjBTGFoMPFXiNNm8Zsy4Zwdjx2MRIwIDAQAB";
+    npx:hasSignature "ShQw2CBOt4yqorqFuhXdx54eRSIynW4Q+83Okz2B/ue6cI0v2aJK18XZOqvdYfpy2+yZi9TMIZLKV+z2yditnEihCq5linS3jVsNJOJ29biVaxIbMuVF59D1XWWY7cmk3C2x041OBAIpxnaPHTOnsfTyFoKMAmMk9VkH/KX3FeAfZJkmfNEGRPQdo/pYM6KTi+vVGqXQyMVFAl/XeYfdQGM5FVcip4pBGtP6NeJrRzaTrlfWvbQhlAqXEbvDX++7IlwuHcNerzuPN2hdXodVfiCPWKsu7mxEvj99Za+/xNVTfDRa4j4r0gXDJTiDT2NtpWdQD5Z4SAkhOPv+vj0njQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RALXyTyKDxI0Vn52y2zbUn7vOopULhdzIVmF84UUyRGdE/consilience-engine> .
+}
+

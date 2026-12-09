@@ -1,0 +1,98 @@
+@prefix this: <https://w3id.org/np/RAzgFZyUM_c1yAnPLY5jcKwCYVSx-EmiByGxoNxWskOr8> .
+@prefix sub: <https://w3id.org/np/RAzgFZyUM_c1yAnPLY5jcKwCYVSx-EmiByGxoNxWskOr8/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-iadopt-space-variables a grlc:grlc-query;
+    dct:description "Returns the I-ADOPT variables that are shown on the I-ADOPT space: those signed by the I-ADOPT LLM Service, and those created with any version of the I-ADOPT variable template of the I-ADOPT space (version-independent IRI https://w3id.org/np/RAs3rVrA2vBbCKSsKeH0UFFzL9TjJOFK2ciSEqouMeSdw/v0.1). Gives each variable's label (rdfs:label, or else skos:prefLabel), object of interest, signer, and date.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the I-ADOPT variables by the I-ADOPT LLM Service or made with the I-ADOPT variable template";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/type/dbf3e4836e0529b98c8e70684a03a3fb3a7b48dfa7829747dd978f2b7249ada1>;
+    grlc:sparql """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix iadopt: <https://w3id.org/iadopt/ont/>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+
+select distinct ?variable ?variable_label ?entity ?entity_label ?creator ?date ?np (\"^\" as ?np_label) where {
+  {
+    graph npa:graph {
+      ?np npx:signedBy <https://w3id.org/np/RAwy2xTZzt5Y3ix-7f1HDTewgZqa6eRm5YnmrSKCy0PTA/I-ADOPT-LLM-Service> .
+    }
+  } union {
+    {
+      select ?templateVersion where {
+        service <https://w3id.org/np/l/nanopub-query-1.1/repo/type/79342356d3a68063a627e83ac34b376479e438abb8a4c4b27d49f845f537dc8d> {
+          graph ?ta { ?templateVersion dct:isVersionOf <https://w3id.org/np/RAs3rVrA2vBbCKSsKeH0UFFzL9TjJOFK2ciSEqouMeSdw/v0.1> . }
+        }
+      }
+    }
+    graph ?i { ?np nt:wasCreatedFromTemplate ?templateVersion . }
+  }
+  graph npa:graph {
+    ?np npx:hasNanopubType iadopt:Variable .
+    filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+    ?np npa:hasValidSignatureForPublicKeyHash ?pubkey .
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash ?pubkey . }
+    ?np dct:created ?date .
+    ?np np:hasAssertion ?a .
+    ?np npx:introduces ?variable .
+    ?np npx:signedBy ?creator .
+  }
+  graph ?a {
+    ?variable a iadopt:Variable .
+    optional { ?variable rdfs:label ?rdfs_label . }
+    optional { ?variable skos:prefLabel ?pref_label . }
+    optional {
+      ?variable iadopt:hasObjectOfInterest ?entity .
+      optional { ?entity rdfs:label ?entity_label . }
+    }
+  }
+  bind(coalesce(?rdfs_label, ?pref_label) as ?variable_label)
+}
+order by desc(?date)""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234;
+    prov:wasDerivedFrom <https://w3id.org/np/RAtgmu16tM9HfgVvPk_C3cXLjDe1J9mbtBGHhDJYOQdQE> .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-20T08:23:18.156Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-iadopt-space-variables;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "QJ4nJmCuylK2UBkzK7NaRK1mm7xNXMmgomPsm/u5lSyq1kXEOZAglVG/q6hXASmPbXLkJUDWt9/CRnG48J4F50VZ7SUKShdx4gIRduSR6WFqDc3483pm2hDqEk3OjJFJZ/HVtAymUeIGYVw93LHOwFqiyDts/h0sFrX2r7XY/W0=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

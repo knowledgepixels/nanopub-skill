@@ -1,0 +1,59 @@
+@prefix this: <https://w3id.org/np/RAI_EQh8tca5_UaXSpxw7_jxGCwvIfOOTxUr8dzOr7yD0> .
+@prefix sub: <https://w3id.org/np/RAI_EQh8tca5_UaXSpxw7_jxGCwvIfOOTxUr8dzOr7yD0/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:fip-search-view a gen:QueryFormView, gen:ResourceView;
+    dct:isVersionOf <https://w3id.org/np/RAxiW8WAl3IgBXXW84O_aIFDeEFhoKAKTgK0KpnzF9BaY/fip-search-view-kind>;
+    dct:title "FIP search";
+    rdfs:label "FIP search form view";
+    gen:appliesToInstancesOf gen:Space;
+    gen:governedBy <https://w3id.org/spaces/FAIR-Implementation-Space>;
+    gen:hasDisplayWidth gen:ColumnWidth06of12;
+    gen:hasStructuralPosition "7.1.b-fipSearch";
+    gen:hasViewQuery <https://w3id.org/np/RAxGQPxnzg8-iEy6vMUovnyDQkPchKqx-9CKqiuJaR1PA/fip-search>;
+    gen:hasViewQueryTargetField "void" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-23T15:17:18Z"^^xsd:dateTime;
+    dct:creator <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot>;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:fip-search-view;
+    npx:introduces <https://w3id.org/np/RAxiW8WAl3IgBXXW84O_aIFDeEFhoKAKTgK0KpnzF9BaY/fip-search-view-kind>;
+    npx:supersedes <https://w3id.org/np/RANU7EQlPNtko8Ue7J4vNs5MFhRPr3XGiOd-GcTLIwA5g>;
+    rdfs:label "FIP search form view";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAfa1tHtbOrV0YaCY0LyjHkpXoudrauhN8DUYPM63ZQ-k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzZAkv4Mu1YSUxQMriBnhYunqosX5wpuQ3FjUyzW8wTC51wjCmhsChyhS+mCx7Od+2MTDpdhxDWA+pH1r9AX508X2rIY/sbpMS+pd56e0qKPQ0t4folln1TgamPN9iOlY/yLc2x27AdipWIGXUdtL2iAcb+P/Y5dQS2AkHMS3lP2e5JBL5/bD/10qvTLKvdsqIKts8qjuLpxr9CFbsS2gLjMkXL5D2IsJ0cL5sgmIfS1inLVxIfXrS/OgqYNFqeNznUYCVWfo0g7DKjnjiICz3omeQeJFLYwlJ6PhUhYDQS6O318DGwUCwhnuXbBbwL9evZa2I/0Pwu5xpZdNLYJ5UwIDAQAB";
+    npx:hasSignature "y+fNflaFd3JZZZTz1o4c7ey0xe6Td0ZjqnFf1/W5sW+nFCP2vcd/afGzwmMfbhA2VHMmcm/a6bvZO6fSN5bFOCI7WszC82fPZA9adldmbqUYsDw290wKl5b5sBT5jIAKA1b1V15EneOT3Qq/dmTvYt+lM0Dpvwz6X8Qx65anJwrX7Cc/g31XT+p4BMSyAqOCFOAUk52Z7lMYmf6TRcDoq9quBEDR4lh3M4vg1T/xwXQKx/KHlld3iJcLHrsbo2BVfO25rhAa+FHR5Im1LKM3uiHKVBtvc4iPBX05EAFaxaxxiGMrWi6R2LJvVWh9SDh336uQv+lRmqUGsH39arAyOQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot> .
+}
+

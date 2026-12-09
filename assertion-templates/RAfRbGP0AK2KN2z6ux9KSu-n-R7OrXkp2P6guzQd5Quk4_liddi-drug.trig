@@ -1,0 +1,144 @@
+@prefix this: <https://w3id.org/np/RAfRbGP0AK2KN2z6ux9KSu-n-R7OrXkp2P6guzQd5Quk4> .
+@prefix sub: <https://w3id.org/np/RAfRbGP0AK2KN2z6ux9KSu-n-R7OrXkp2P6guzQd5Quk4/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix ddiv: <http://liddi.stanford.edu/LIDDI_vocabulary:> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  ddiv:drug rdfs:label "drug" .
+  
+  ddiv:mapstodrugbank rdfs:label "maps to the DrugBank entry" .
+  
+  ddiv:mapstomesh rdfs:label "maps to the MeSH term" .
+  
+  ddiv:mapstorxnorm rdfs:label "maps to the RxNorm concept" .
+  
+  ddiv:mapstoumls rdfs:label "maps to the UMLS concept" .
+  
+  dct:identifier rdfs:label "has the identifier" .
+  
+  dct:title rdfs:label "has the title" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:label rdfs:label "has the label" .
+  
+  sub:drug a nt:IntroducedResource, nt:UriPlaceholder;
+    rdfs:label "number of the drug, e.g. 4107";
+    nt:hasPrefix "http://liddi.stanford.edu/LIDDI:SID";
+    nt:hasPrefixLabel "LIDDI:SID" .
+  
+  sub:drugbank a nt:UriPlaceholder;
+    rdfs:label "DrugBank ID, e.g. DB01261";
+    nt:hasPrefix "http://bio2rdf.org/drugbank:";
+    nt:hasPrefixLabel "drugbank:" .
+  
+  sub:identifier a nt:LiteralPlaceholder;
+    rdfs:label "identifier, e.g. LIDDI_resource:SID4107" .
+  
+  sub:label a nt:LiteralPlaceholder;
+    rdfs:label "label: the name followed by the identifier in square brackets";
+    nt:hasLanguageTag "en" .
+  
+  sub:mesh a nt:UriPlaceholder;
+    rdfs:label "MeSH ID, e.g. C496398";
+    nt:hasPrefix "http://bio2rdf.org/mesh:";
+    nt:hasPrefixLabel "mesh:" .
+  
+  sub:rxnorm a nt:UriPlaceholder;
+    rdfs:label "RxNorm ID, e.g. 593411";
+    nt:hasPrefix "http://purl.bioontology.org/ontology/RXNORM/";
+    nt:hasPrefixLabel "rxnorm:" .
+  
+  sub:st1 rdf:object ddiv:drug;
+    rdf:predicate rdf:type;
+    rdf:subject sub:drug .
+  
+  sub:st2 rdf:object sub:identifier;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:drug .
+  
+  sub:st3 rdf:object sub:title;
+    rdf:predicate dct:title;
+    rdf:subject sub:drug .
+  
+  sub:st4 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:drug .
+  
+  sub:st5 rdf:object sub:drugbank;
+    rdf:predicate ddiv:mapstodrugbank;
+    rdf:subject sub:drug .
+  
+  sub:st6 rdf:object sub:mesh;
+    rdf:predicate ddiv:mapstomesh;
+    rdf:subject sub:drug .
+  
+  sub:st7 rdf:object sub:rxnorm;
+    rdf:predicate ddiv:mapstorxnorm;
+    rdf:subject sub:drug .
+  
+  sub:st8 rdf:object sub:umls;
+    rdf:predicate ddiv:mapstoumls;
+    rdf:subject sub:drug .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A drug of the Linked Drug-Drug Interactions (LIDDI) dataset, with its mappings to DrugBank, MeSH, RxNorm and UMLS.";
+    dct:isVersionOf sub:template;
+    rdfs:label "LIDDI drug";
+    gen:governedBy <https://w3id.org/spaces/liddi>;
+    nt:hasStatement sub:st1, sub:st2, sub:st3, sub:st4, sub:st5, sub:st6, sub:st7, sub:st8;
+    nt:hasTag "LIDDI";
+    nt:hasTargetNanopubType ddiv:drug .
+  
+  sub:title a nt:LiteralPlaceholder;
+    rdfs:label "name of the drug";
+    nt:hasLanguageTag "en" .
+  
+  sub:umls a nt:UriPlaceholder;
+    rdfs:label "UMLS concept ID, e.g. C1565750";
+    nt:hasPrefix "http://liddi.stanford.edu/umls:";
+    nt:hasPrefixLabel "umls:" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-08T11:13:15.468+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    rdfs:label "LIDDI drug";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "M0m5Gz/hYY+UFA145yLngT95FzX/OcsOY4QQQkWdCj8ToZ77l9ej7d5dI7n1i5aiF8nu+HL81v7W1iEcGLhUQYsWTQNHBq3xJqpSZDfuYUFDb5SdJz9/jbRfyz6JoesbVb/qgglicZCYjZPdavamTJO2hlEIYuH9nlBBKreOInI=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

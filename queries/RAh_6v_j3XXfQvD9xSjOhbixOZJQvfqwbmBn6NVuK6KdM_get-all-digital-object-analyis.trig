@@ -1,0 +1,84 @@
+@prefix this: <https://w3id.org/np/RAh_6v_j3XXfQvD9xSjOhbixOZJQvfqwbmBn6NVuK6KdM> .
+@prefix sub: <https://w3id.org/np/RAh_6v_j3XXfQvD9xSjOhbixOZJQvfqwbmBn6NVuK6KdM/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-all-doa a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "This query returns all digital object analysis";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get all digital object analyis";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    <https://w3id.org/kpxl/grlc/sparql> """PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX npa: <http://purl.org/nanopub/admin/>
+PREFIX npx: <http://purl.org/nanopub/x/>
+PREFIX fff: <https://w3id.org/fff/>
+
+SELECT DISTINCT ?np ?date ?label ?digitalObjectAnalysis
+WHERE {
+
+  ## Info about this repo
+  npa:thisRepo ?repoPred ?repoObj .
+
+  ## Search for valid nanopublications
+  GRAPH npa:graph {
+    ?np npa:hasValidSignatureForPublicKey ?pubkey .
+    FILTER NOT EXISTS {
+      ?invalid npx:invalidates ?np ;
+               npa:hasValidSignatureForPublicKey ?pubkey .
+    }
+    ?np dct:created ?date .
+    ?np np:hasAssertion ?a .
+    OPTIONAL { ?np rdfs:label ?label }
+  }
+
+  ## Look inside the assertion graph
+  GRAPH ?a {
+    ?digitalObjectAnalysis a fff:Digital-Object-Analysis .
+  }
+}
+ORDER BY DESC(?date)""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0003-2195-3997 foaf:name "Barbara Magagna" .
+  
+  this: dct:created "2026-12-03T17:04:20.476Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0003-2195-3997;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-all-doa;
+    npx:supersedes <https://w3id.org/np/RAYR4b9RxFYUpUSXZ6Fm_dpdJIf3-8RvWtt9alFZJUpII>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCM0tu3I/KK6A/qPha/6pfngQZ4LBQpLnKAcIUuZLnSEb0epJ2IoY3zh/4N42us/6LpCHgZZZtSOTm5/KVo+OTDIqo294PpEZAO70u5DcMcGMC5OufzxGKs3Dwdo6XqPiDHxXuiaKCTO7/ABWAi7CtFoMrqJAHfeyqe82dAiH2IiwIDAQAB";
+    npx:hasSignature "ijZoYxzui4EwdkPd7RMKJe/C0EgAKi77Z9CjUrpIXYRKseYSZaihU78qSvZ2/9e6VXh+zRqJI4lIT4it/4LTaKJ/Nyz/z1RKXGBaovP6oVrrq0UJIONvgREaBMIbg7hYXylezt7hkX9klcu552SKbSVmwyDOjyw8cvJcK8yMN+g=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0003-2195-3997 .
+}
+

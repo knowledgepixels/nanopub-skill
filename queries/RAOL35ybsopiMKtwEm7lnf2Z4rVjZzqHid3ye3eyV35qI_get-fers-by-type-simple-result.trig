@@ -1,0 +1,170 @@
+@prefix this: <https://w3id.org/np/RAOL35ybsopiMKtwEm7lnf2Z4rVjZzqHid3ye3eyV35qI> .
+@prefix sub: <https://w3id.org/np/RAOL35ybsopiMKtwEm7lnf2Z4rVjZzqHid3ye3eyV35qI/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:fers_by_type_simple a grlc:grlc-query;
+    dct:description "Get FAIR-Enabling Resources by type. Curators are the holders of the FAIR Implementation Space's Curator role, read live from the space state (the trust-approved keys of their accounts, nanopub-query repo/spaces); the FIP Wizard applies the same rules with the keys of the curators list https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y instead, which is maintained separately.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get FERs by type (simple result)";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix prov: <http://www.w3.org/ns/prov#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix schema: <https://schema.org/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix fip: <https://w3id.org/fair/fip/terms/>
+prefix tpff: <https://w3id.org/fair/3pff/>
+prefix search: <http://www.openrdf.org/contrib/lucenesail#>
+
+select distinct ?resource ?resource_label ?types_multi_iri ?types_label_multi ?qualifier (count(distinct ?community) as ?number_of_communities) ?date ?np where {
+
+  { select ?np ?resource ?resource_label ?description ?date ?curator_pkhs (group_concat(distinct str(?type); separator=\" \") as ?types_multi_iri) (group_concat(distinct ?type_lbl; separator=\"\\n\") as ?types_label_multi) where {
+
+      { select (concat(\" \", group_concat(distinct ?cur_pkh; separator=\" \"), \" \") as ?curator_pkhs) where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?cur_agent .
+        ?cur_acct a npa:AccountState ; npa:agent ?cur_agent ; npa:pubkey ?cur_pkh .
+      }
+    }
+  } }
+      graph npa:graph {
+        ?np rdfs:label ?resource_label ;
+            dct:description ?description ;
+            npa:hasValidSignatureForPublicKey ?pubkey ;
+            dct:created ?date .
+        ?np npx:introduces|npx:describes ?resource .
+        filter(str(?date) > \"2022\")
+        filter exists { ?np npx:hasNanopubType ?fsr_type . values ?fsr_type { fip:FAIR-Enabling-Resource fip:FAIR-Supporting-Resource } }
+        filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+        ?np npx:hasNanopubType ?_type_iri .
+        ?np npx:hasNanopubType ?type .
+        values (?type ?type_lbl) {
+          (fip:Authentication-and-authorization-service \"Authentication and authorization service\")
+          (fip:Editor \"Editor\")
+          (fip:FAIR-Representation-Service \"FAIR representation service\")
+          (fip:FAIR-Supporting-Software \"FAIR supporting software\")
+          (fip:Identifier-service \"Identifier service\")
+          (fip:Provenance-Tracking-Service \"Provenance tracking service\")
+          (fip:Registry \"Registry\")
+          (fip:Validation-Service \"Validation service\")
+          (fip:Web-API \"Web API\")
+          (fip:Communication-protocol \"Communication protocol\")
+          (fip:Crosswalk \"Crosswalk\")
+          (fip:FAIR-Implementation-Profile \"FAIR Implementation Profile\")
+          (fip:Knowledge-representation-language \"Knowledge representation language\")
+          (fip:Metadata-schema \"Metadata schema\")
+          (fip:Metadata-data-linking-schema \"Metadata-data linking schema\")
+          (fip:Provenance-model \"Provenance model\")
+          (fip:Semantic-model \"Semantic model\")
+          (fip:Structured-vocabulary \"Structured vocabulary\")
+          (fip:FAIR-Data-Policy \"FAIR data policy\")
+          (fip:Data-usage-license \"Data usage license\")
+          (fip:Metadata-preservation-policy \"Metadata preservation policy\")
+          (fip:Persistency-Policy \"Persistency policy\")
+          (fip:FAIR-Practice \"FAIR practice\")
+        }
+        filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pubkey . }
+      }
+
+    filter not exists {
+      graph ?da {
+        ?disapprover npx:disapprovesOf ?np .
+      }
+      graph npa:graph {
+        ?disapproval_np np:hasAssertion ?da ;
+          npa:hasValidSignatureForPublicKeyHash ?dpubkey .
+        filter not exists { ?disapproval_npx npx:invalidates ?disapproval_np ; npa:hasValidSignatureForPublicKeyHash ?dpubkey . }
+      }
+      filter(contains(?curator_pkhs, concat(\" \", ?dpubkey, \" \")))
+    }
+
+  } group by ?np ?resource ?resource_label ?description ?date ?curator_pkhs }
+
+
+  optional {
+    graph ?qa {
+      ?qualifier npx:qualifies ?np .
+    }
+    graph npa:graph {
+      ?qualification_np np:hasAssertion ?qa ;
+        npa:hasValidSignatureForPublicKeyHash ?qpubkey .
+      filter not exists { ?qualification_npx npx:invalidates ?qualification_np ; npa:hasValidSignatureForPublicKeyHash ?qpubkey . }
+    }
+    filter(contains(?curator_pkhs, concat(\" \", ?qpubkey, \" \")))
+  }
+
+  optional {
+    graph npa:graph {
+      ?decl_np npx:hasNanopubType fip:FIP-Declaration .
+      ?decl_np np:hasAssertion ?decl_a ;
+        npa:hasValidSignatureForPublicKey ?decl_pubkey .
+      filter not exists { ?decl_npx npx:invalidates ?decl_np ; npa:hasValidSignatureForPublicKey ?decl_pubkey . }
+    }
+    graph ?decl_a {
+      ?decl a fip:FIP-Declaration .
+      # ----
+      # not really needed but seems to make query faster:
+      values ?use { fip:declares-current-use-of fip:declares-planned-use-of fip:declares-planned-development-of fip:declares-planned-replacement-of }
+      ?decl ?use ?resource .
+      # ----
+      ?decl fip:declared-by ?community .
+    }
+  }
+
+} group by ?np ?resource ?resource_label ?date ?types_multi_iri ?types_label_multi ?qualifier ?maxscore order by desc(?maxscore)
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-23T15:16:04Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:fers_by_type_simple;
+    npx:supersedes <https://w3id.org/np/RA2PW-55Cbjx6HvPvndPw05LJeCFxUO9ONo52sNThgW4Q>;
+    rdfs:label "Get FERs by type (simple result)";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "ZHhIBfX9izRZfdNWhY66W5K9VCyi2n333V65cMw/bAquAuxYCAPJEHmbmBQLKtEIFaHqRBvdmheb2m9Q4VE7HCGMym+fKtZD6g9vbwJbL7NNU3icVLhxT8DhagJwDXavoyGc6Or0JwkckFoRGHLi8wmYUhiV5LB7KXDd6BUBHU0=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

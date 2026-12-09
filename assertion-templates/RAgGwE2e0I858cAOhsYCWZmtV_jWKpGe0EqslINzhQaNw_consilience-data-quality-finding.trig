@@ -1,0 +1,126 @@
+@prefix this: <https://w3id.org/np/RAgGwE2e0I858cAOhsYCWZmtV_jWKpGe0EqslINzhQaNw> .
+@prefix sub: <https://w3id.org/np/RAgGwE2e0I858cAOhsYCWZmtV_jWKpGe0EqslINzhQaNw/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:description rdfs:label "is described as" .
+  
+  dct:identifier rdfs:label "has the identifier" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  <https://theconsilience.io/ns/cv#DataQualityFinding> rdfs:label "data-quality finding" .
+  
+  <https://theconsilience.io/ns/cv#check> rdfs:label "applies the check" .
+  
+  <https://theconsilience.io/ns/cv#dataset> rdfs:label "concerns the dataset" .
+  
+  <https://theconsilience.io/ns/cv#recordsChecked> rdfs:label "checked this many records" .
+  
+  <https://theconsilience.io/ns/cv#recordsFlagged> rdfs:label "flagged this many records" .
+  
+  sub:check a nt:LongLiteralPlaceholder;
+    rdfs:label "the check, in plain words" .
+  
+  sub:dataset a nt:ExternalUriPlaceholder;
+    rdfs:label "dataset (persistent link)" .
+  
+  sub:finding a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this finding" .
+  
+  sub:findingText a nt:LongLiteralPlaceholder;
+    rdfs:label "the finding, in plain words" .
+  
+  sub:identifier a nt:LiteralPlaceholder;
+    rdfs:label "identifier of the finding" .
+  
+  sub:recordsChecked a nt:LiteralPlaceholder;
+    rdfs:label "records checked";
+    nt:hasDatatype xsd:integer .
+  
+  sub:recordsFlagged a nt:LiteralPlaceholder;
+    rdfs:label "records flagged";
+    nt:hasDatatype xsd:integer .
+  
+  sub:st01 rdf:object <https://theconsilience.io/ns/cv#DataQualityFinding>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:finding .
+  
+  sub:st02 rdf:object sub:identifier;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:finding .
+  
+  sub:st03 rdf:object sub:dataset;
+    rdf:predicate <https://theconsilience.io/ns/cv#dataset>;
+    rdf:subject sub:finding .
+  
+  sub:st04 rdf:object sub:check;
+    rdf:predicate <https://theconsilience.io/ns/cv#check>;
+    rdf:subject sub:finding .
+  
+  sub:st05 rdf:object sub:recordsChecked;
+    rdf:predicate <https://theconsilience.io/ns/cv#recordsChecked>;
+    rdf:subject sub:finding .
+  
+  sub:st06 rdf:object sub:recordsFlagged;
+    rdf:predicate <https://theconsilience.io/ns/cv#recordsFlagged>;
+    rdf:subject sub:finding .
+  
+  sub:st07 rdf:object sub:findingText;
+    rdf:predicate dct:description;
+    rdf:subject sub:finding .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A check run over a dataset, and how many records it flagged out of how many it checked. A finding is an observation about individual records, made possible by what the dataset records; it credits the dataset and is not a statement about the people who produced it. Findings are shared with the dataset's maintainers before they are published.";
+    dct:isVersionOf sub:template;
+    rdfs:label "Consilience: data-quality finding";
+    gen:governedBy <https://w3id.org/spaces/consilience>;
+    nt:hasNanopubLabelPattern "Data-quality finding: ${identifier}";
+    nt:hasStatement sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06, sub:st07;
+    nt:hasTag "Consilience";
+    nt:hasTargetNanopubType <https://theconsilience.io/ns/cv#DataQualityFinding> .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0008-3375-7858 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-3375-7858 foaf:name "Anuja Khatri" .
+  
+  this: dct:created "2026-12-02T18:41:38.321+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-3375-7858;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    npx:supersedes <https://w3id.org/np/RALu1b-aXtNNYykZ7Qrz04kx_NMVIapIfzvpFVrXRhbaM>;
+    rdfs:label "Consilience: data-quality finding";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnVHdGqFqkAq1UtBF89BhwuND7xVDDNJNFlJ/upzaqxZei7Htg+Y8GV9HivdyuMjli59WSDrTnpJHMRjSWC8Ha/uTyapbpF5c/500BOqctLzuc01pxjPqFhyfSo5UCK6XIVcqTfCJ6Y5IAmkVblpChBIfBZed01azfvOlSSAkVkJHnWWvMp3ejkRcp0WNrq8LSMKdvHlX55zQZ34fzm952YBAwoEqJcoyNy2CrtYRseneI+NQ7g3sdvtEh8KxfabWKGjAvdWfIh4h3wDhoG+bsXGx5dsFCdrAdRkJZ2KmP2UByyKc56/p8vTLjBTGFoMPFXiNNm8Zsy4Zwdjx2MRIwIDAQAB";
+    npx:hasSignature "J9WDKJfwJa4j0QAztV5Xmoo681Bx1m3erW3C4BFkNc+wOtcx17c4N0KtfM1Mg3fFYdMBCCwfEp0lKm/xExQPb0MBb91ekd4K3gnLwgK3UWissFgTCtyWZdrsuuANy9Nc8bJ7obklp8MKoSgUe23mnaWSpWVNEP3PXUfVYW3iX9/pe0pDIMAU8D/AanHyZmfm14Iw6haKridI/zXJ25s5nRAMICftt2hMSEwwMquGxq4ZfgOHPh7RyWcy4DB1s0mnAmnX/D19IyD9xOglk7n0cmtFfItrXkqZjBE6nb7IFGx4UZTWp3lyiauX+fU4rf50B8K2YzNmvVNGfBplW0U7lA==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RALXyTyKDxI0Vn52y2zbUn7vOopULhdzIVmF84UUyRGdE/consilience-engine> .
+}
+

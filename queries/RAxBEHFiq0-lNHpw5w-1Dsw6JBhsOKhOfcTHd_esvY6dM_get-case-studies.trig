@@ -1,0 +1,83 @@
+@prefix this: <https://w3id.org/np/RAxBEHFiq0-lNHpw5w-1Dsw6JBhsOKhOfcTHd_esvY6dM> .
+@prefix sub: <https://w3id.org/np/RAxBEHFiq0-lNHpw5w-1Dsw6JBhsOKhOfcTHd_esvY6dM/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-all-cs a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "This query returns all case studies";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get case studies";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    <https://w3id.org/kpxl/grlc/sparql> """PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX npa: <http://purl.org/nanopub/admin/>
+PREFIX npx: <http://purl.org/nanopub/x/>
+PREFIX fff: <https://w3id.org/fff/>
+
+SELECT DISTINCT ?np ?date ?label ?caseStudy
+WHERE {
+
+  ## Info about this repo
+  npa:thisRepo ?repoPred ?repoObj .
+
+  ## Search for valid nanopublications
+  GRAPH npa:graph {
+    ?np npa:hasValidSignatureForPublicKey ?pubkey .
+    FILTER NOT EXISTS {
+      ?invalid npx:invalidates ?np ;
+               npa:hasValidSignatureForPublicKey ?pubkey .
+    }
+    ?np dct:created ?date .
+    ?np np:hasAssertion ?a .
+    OPTIONAL { ?np rdfs:label ?label }
+  }
+
+  ## Look inside the assertion graph
+  GRAPH ?a {
+    ?caseStudy a fff:Case-Study .
+  }
+}
+ORDER BY DESC(?date)""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0009-0007-7713-900X foaf:name "Marvin Friedl" .
+  
+  this: dct:created "2026-12-03T16:39:21.731Z"^^xsd:dateTime;
+    dct:creator orcid:0009-0007-7713-900X;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-all-cs;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    prov:wasDerivedFrom <https://w3id.org/np/RANfitoiMzDj7n6Prq9ka4A6UyhYaxzT5ySs_8tBl2k7o>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6nKKLJLqRlne3x0edmCYSr5xQdqM6C1FWZNdRdKZIsZFOmLmkh8dSeoHfQ9j2qws06koRRmIL6eij55oCL67M9/21JmSygbDBmVkBhKCdIMOCJIXSqb+CZIeS05qhZTDjznex8PBAd9pAFIIOW3hhvhA1cNVPlbBL/jWeT6UZ3bU9MKGD9abCZZYQ63/vxX+153bECpVJISzc4YmabntbbYa5xS2vXsJeS2Sn21uKO3A85Rj+PAqLi9DrsmtEjcGtcMxdzmp+DscfR2Zigbwqs9LV3UCITymRqx01QFEgBWRryjzatsArZ+3nUI1jpywt7IRKYhUTy5gCeHY76vlSwIDAQAB";
+    npx:hasSignature "i58pBMv97UegHeBW157h+Ic0tzmKmeIKN1r5iyCMmE//7ipToTqEIJjfDXVXsMFIoHRfZ4dZR1knCZ8K6iJnhRcziNJrpr6u+6lV4ttshNEEoHgAEvXyJnTwgX1zbr3IWxqTrQRiea7ZgKqPVqFc1Ypwkak5sT+jkslFQmJUMAkzoO0H7IX17Y166WDgUKI+kMrJAJfQKn++6GSAKeAUSUxLah+7QYRx9J+aEXkcHY6u/0htYc2//ijVpmKFVTOEl87cxKBg5iy9H3GkBGfK5dXnZyg7CpNrfPkhenaQKR6sGypR1qEjfFwhh2EWAqrZGR6rY0nZrCsp4FfjtbeD0w==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0007-7713-900X .
+}
+

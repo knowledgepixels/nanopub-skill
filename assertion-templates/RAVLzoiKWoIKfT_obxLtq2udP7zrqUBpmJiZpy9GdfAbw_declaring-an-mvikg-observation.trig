@@ -1,0 +1,243 @@
+@prefix this: <https://w3id.org/np/RAVLzoiKWoIKfT_obxLtq2udP7zrqUBpmJiZpy9GdfAbw> .
+@prefix sub: <https://w3id.org/np/RAVLzoiKWoIKfT_obxLtq2udP7zrqUBpmJiZpy9GdfAbw/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mvikg: <https://w3id.org/mvikg/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix biolink: <https://w3id.org/biolink/vocab/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:isPartOf rdfs:label "is part of" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:comment rdfs:label "comment" .
+  
+  rdfs:label rdfs:label "label" .
+  
+  sosa:isFeatureOfInterestOf rdfs:label "is feature of interest of" .
+  
+  biolink:Gene rdfs:label "gene" .
+  
+  biolink:SequenceVariant rdfs:label "sequence variant" .
+  
+  biolink:end_coordinate rdfs:label "end coordinate" .
+  
+  biolink:has_phenotype rdfs:label "has phenotype" .
+  
+  biolink:has_sequence_variant rdfs:label "has sequence variant" .
+  
+  biolink:start_coordinate rdfs:label "start coordinate" .
+  
+  mvikg:alt rdfs:label "alternate allele" .
+  
+  mvikg:effect rdfs:label "variant effect" .
+  
+  mvikg:evidenceText rdfs:label "evidence text" .
+  
+  mvikg:frequencyUnit rdfs:label "frequency unit" .
+  
+  mvikg:frequencyValue rdfs:label "frequency value" .
+  
+  mvikg:length rdfs:label "variant length" .
+  
+  mvikg:ref rdfs:label "reference allele" .
+  
+  sub:alt a nt:LiteralPlaceholder;
+    rdfs:label "alternate allele" .
+  
+  sub:effect a nt:LiteralPlaceholder;
+    rdfs:label "variant effect" .
+  
+  sub:endCoordinate a nt:LiteralPlaceholder;
+    rdfs:label "end coordinate (variant position)";
+    nt:hasDatatype xsd:integer .
+  
+  sub:evidenceText a nt:LiteralPlaceholder;
+    rdfs:label "evidence text (quote/description from the source)" .
+  
+  sub:freqUnit a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "frequency unit";
+    nt:possibleValue unit:PERCENT, unit:UNITLESS .
+  
+  sub:freqValue a nt:LiteralPlaceholder;
+    rdfs:label "frequency value";
+    nt:hasDatatype xsd:decimal .
+  
+  sub:gene a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the gene this variant belongs to (search existing genes, or enter an NCBI Gene ID)";
+    nt:possibleValuesFromApi "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gene&retmode=json&id=",
+      "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https://w3id.org/biolink/vocab/Gene" .
+  
+  sub:length a nt:LiteralPlaceholder;
+    rdfs:label "variant length (free text — not all source rows give a clean integer)" .
+  
+  sub:phenotype a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "a phenotype observation this variant is associated with, if known (declared via the phenotype-observation template)";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https://w3id.org/biolink/vocab/PhenotypicFeature" .
+  
+  sub:ref a nt:LiteralPlaceholder;
+    rdfs:label "reference allele" .
+  
+  sub:sample a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the sample this gene was observed in (declared via the sample-context template)";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=http://www.w3.org/ns/sosa/Sample" .
+  
+  sub:soType a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "sequence variant type (Sequence Ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols4/api/select?ontology=so&fieldList=iri,label,description&q=" .
+  
+  sub:st01 rdf:object sub:sample;
+    rdf:predicate sosa:isFeatureOfInterestOf;
+    rdf:subject sub:gene .
+  
+  sub:st02 rdf:object <https://w3id.org/spaces/mvikg/r/kg>;
+    rdf:predicate dct:isPartOf;
+    rdf:subject sub:variant .
+  
+  sub:st08 rdf:object biolink:Gene;
+    rdf:predicate rdf:type;
+    rdf:subject sub:gene .
+  
+  sub:st09 rdf:object sub:variant;
+    rdf:predicate biolink:has_sequence_variant;
+    rdf:subject sub:gene .
+  
+  sub:st10 rdf:object biolink:SequenceVariant;
+    rdf:predicate rdf:type;
+    rdf:subject sub:variant .
+  
+  sub:st11 rdf:object sub:variantId;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:variant .
+  
+  sub:st11b a nt:OptionalStatement;
+    rdf:object sub:variantName;
+    rdf:predicate rdfs:comment;
+    rdf:subject sub:variant .
+  
+  sub:st12 a nt:OptionalStatement;
+    rdf:object sub:soType;
+    rdf:predicate rdf:type;
+    rdf:subject sub:variant .
+  
+  sub:st13 a nt:OptionalStatement;
+    rdf:object sub:effect;
+    rdf:predicate mvikg:effect;
+    rdf:subject sub:variant .
+  
+  sub:st14 a nt:OptionalStatement;
+    rdf:object sub:length;
+    rdf:predicate mvikg:length;
+    rdf:subject sub:variant .
+  
+  sub:st15 a nt:OptionalStatement;
+    rdf:object sub:alt;
+    rdf:predicate mvikg:alt;
+    rdf:subject sub:variant .
+  
+  sub:st16 a nt:OptionalStatement;
+    rdf:object sub:ref;
+    rdf:predicate mvikg:ref;
+    rdf:subject sub:variant .
+  
+  sub:st17 a nt:OptionalStatement;
+    rdf:object sub:startCoordinate;
+    rdf:predicate biolink:start_coordinate;
+    rdf:subject sub:variant .
+  
+  sub:st18 a nt:OptionalStatement;
+    rdf:object sub:endCoordinate;
+    rdf:predicate biolink:end_coordinate;
+    rdf:subject sub:variant .
+  
+  sub:st19 a nt:OptionalStatement;
+    rdf:object sub:evidenceText;
+    rdf:predicate mvikg:evidenceText;
+    rdf:subject sub:variant .
+  
+  sub:st20 a nt:GroupedStatement, nt:OptionalStatement;
+    nt:hasStatement sub:st23, sub:st24 .
+  
+  sub:st21 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:phenotype;
+    rdf:predicate biolink:has_phenotype;
+    rdf:subject sub:variant .
+  
+  sub:st23 rdf:object sub:freqValue;
+    rdf:predicate mvikg:frequencyValue;
+    rdf:subject sub:variant .
+  
+  sub:st24 rdf:object sub:freqUnit;
+    rdf:predicate mvikg:frequencyUnit;
+    rdf:subject sub:variant .
+  
+  sub:startCoordinate a nt:LiteralPlaceholder;
+    rdfs:label "start coordinate (variant position)";
+    nt:hasDatatype xsd:integer .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Declaring an MVIKG observation";
+    dct:isVersionOf <https://w3id.org/np/RATaU30_DTYcbG3bqZQb4fLRktnxKyjASwI5fFFIumAeo/template>;
+    rdfs:label "Declaring an MVIKG observation";
+    gen:governedBy <https://w3id.org/spaces/mvikg>;
+    nt:hasNanopubLabelPattern "${variantId}";
+    nt:hasStatement sub:st01, sub:st02, sub:st08, sub:st09, sub:st10, sub:st11, sub:st11b,
+      sub:st12, sub:st13, sub:st14, sub:st15, sub:st16, sub:st17, sub:st18, sub:st19, sub:st20,
+      sub:st21, sub:st23, sub:st24;
+    nt:hasTag "Biology";
+    nt:hasTargetNanopubType biolink:SequenceVariant, <https://w3id.org/spaces/mvikg/Record> .
+  
+  sub:variant a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this sequence variant" .
+  
+  sub:variantId a nt:LiteralPlaceholder;
+    rdfs:label "short name/identifier of this variant" .
+  
+  sub:variantName a nt:LiteralPlaceholder;
+    rdfs:label "variant name/notation (e.g. T77I)" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0005-5515-1230 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-06T19:00:19.917+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0005-5515-1230;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces <https://w3id.org/np/RATaU30_DTYcbG3bqZQb4fLRktnxKyjASwI5fFFIumAeo/template>;
+    npx:supersedes <https://w3id.org/np/RAIBe08WFf6xbjZqMyFPj_XOywxipds4qkFL-7pZUijaU>;
+    rdfs:label "Declaring an MVIKG observation";
+    skos:changeNote "Two cleanup changes, no change to statements or placeholders: removes nt:UnlistedTemplate (this template is current and intended for use, not deprecated or experimental — the tag had no reason to be there) and adds npx:supersedes to the immediately preceding version, which was also signed with this key but had been published via the space-governed route alone, without recording the direct lineage.";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjO3oH8Lq/l1oZIUY3FlCz5DnndybGvAhBdmEJ/yq7Nv3GZEYPrEro23rCBCp0GiriOXlVbk61pA/7JFE6tqzTresINW6QQMxE9sIhCBlX4cG66JFD8ud6bMvUyzCR8LQA6zfrSbafGE06rvglJd4MDUcTwvUKqtL9UCnOaowVfnZ3sPOe9EqlmJuO3iHGxBSXMPOPEJZUzMXsFDWFuMZTnrR8gY3r5nVF5a8L/MD135ZH8qW5yGXOB28CmVYCAbw2o07QEKzyzFKN+W1gfnprYZvuKzwGexnzcdzc1S8N/M5bzhWQ40EKCEqgUE8c81OzEMm1HUlUKEJ/o5I/FKKAwIDAQAB";
+    npx:hasSignature "PctB76ivMcE5i3lBcDCP4+LtkJMthbpJSHaCdWghsDnWTgGMGVs8xSZdXPwrBza4iDoH/3Kmxr6v8AoXloobPFszjReNLekBuEyhJdT/4Kd/SkOK8MFmAVdy9qInmWqcgy+NlqtKkjql50LVfPPJWnmMp1gdWwfN0iQTUFT0Ja1N2ePRpF00X7AC1snoEhiEjQmZVhuPXo0O8xjiqPad5ZSbSPWRFDKQ5UR/Iuv7HwqBH1RQKV2WfFzHPws99HiC0MB6Wp5XzSK7f1tqwGaHapOTZKkpguS0aOxvDUBm8ZnilCP6Zrz9/DzO2tuFNhMMsIeXfUJrNAxNHdGeqCFY1w==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0005-5515-1230 .
+}
+

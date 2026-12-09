@@ -1,0 +1,123 @@
+@prefix this: <https://w3id.org/np/RA8gEyypxG0szA_IiSMQo1Vu4qcHjhZVP_OOEjifef67Y> .
+@prefix sub: <https://w3id.org/np/RA8gEyypxG0szA_IiSMQo1Vu4qcHjhZVP_OOEjifef67Y/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-fsr-fip-usage a grlc:grlc-query;
+    dct:description "For a FAIR Supporting Resource (FSR), lists the FAIR Implementation Profiles (FIPs and reference FIPs) whose declarations refer to it: the FIP, its community (name only), the question(s) with the FAIR principle they refer to, the kind of use (current use, planned use, planned replacement), the FIP version and date. FIPs are matched through their declaration index; rFIPs through community and version. Grouped by FIP. FIP nanopublications that a GO FAIR Foundation curator has disapproved of (npx:disapprovesOf, signed with a curator's key and not invalidated) are left out, as in the FIPs list. Curators are the holders of the FAIR Implementation Space's Curator role, read live from the space state (the trust-approved keys of their accounts, nanopub-query repo/spaces); the FIP Wizard applies the same rules with the keys of the curators list https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y instead, which is maintained separately.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the FIPs using an FSR";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix prov: <http://www.w3.org/ns/prov#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix schema: <https://schema.org/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix fip: <https://w3id.org/fair/fip/terms/>
+prefix tpff: <https://w3id.org/fair/3pff/>
+prefix search: <http://www.openrdf.org/contrib/lucenesail#>
+
+select ?fip (min(?fip_label) as ?fip_label) (min(?community) as ?community) (min(?community_label) as ?community_label)
+  (group_concat(distinct ?qcode; separator=\", \") as ?questions)
+  (group_concat(distinct str(?principle); separator=\" \") as ?principles_multi_iri) (group_concat(distinct ?principle_label; separator=\"\\n\") as ?principles_label_multi)
+  (group_concat(distinct ?use; separator=\", \") as ?use) (min(?version) as ?version) (min(?fdate) as ?date)
+  (min(?fipnp) as ?np) (\"^\" as ?np_label)
+where {
+  graph npa:graph {
+    ?dnp npx:hasNanopubType fip:FIP-Declaration ; np:hasAssertion ?da ; npa:hasValidSignatureForPublicKey ?dpk .
+    filter not exists { ?dx npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKey ?dpk . }
+  }
+  graph ?da {
+    ?decl a fip:FIP-Declaration ; fip:refers-to-question ?question ; fip:declared-by ?community .
+    { ?decl fip:declares-current-use-of ?_fsr_iri . bind(\"current use\" as ?use) }
+    union { ?decl fip:declares-planned-use-of ?_fsr_iri . bind(\"planned use\" as ?use) }
+    union { ?decl fip:declares-planned-replacement-of ?_fsr_iri . bind(\"planned replacement\" as ?use) }
+    union { ?decl fip:declares-replacement-from ?_fsr_iri . bind(\"replacement from\" as ?use) }
+    union { ?decl fip:declares-replacement-to ?_fsr_iri . bind(\"replacement to\" as ?use) }
+    optional { ?decl schema:version|<http://schema.org/version> ?dversion . }
+  }
+  {
+    graph npa:networkGraph { ?index npx:includesElement ?dnp . }
+    graph npa:graph { ?fipnp npx:hasNanopubType fip:FAIR-Implementation-Profile ; npx:introduces ?fip ; np:hasAssertion ?fa ; npa:hasValidSignatureForPublicKey ?fpk ; dct:created ?fdate . filter not exists { ?fx npx:invalidates ?fipnp ; npa:hasValidSignatureForPublicKey ?fpk . } }
+    graph ?fa { ?fip fip:has-declaration-index ?index ; rdfs:label ?fip_label . optional { ?fip schema:version|<http://schema.org/version> ?version . } }
+  } union {
+    filter(bound(?dversion))
+    graph npa:graph { ?fipnp npx:hasNanopubType fip:Reference-FAIR-Implementation-Profile ; npx:introduces ?fip ; np:hasAssertion ?fa ; npa:hasValidSignatureForPublicKey ?fpk ; dct:created ?fdate . filter not exists { ?fx npx:invalidates ?fipnp ; npa:hasValidSignatureForPublicKey ?fpk . } }
+    graph ?fa { ?fip fip:declared-by ?community ; rdfs:label ?fip_label ; schema:version|<http://schema.org/version> ?dversion . bind(?dversion as ?version) }
+  }
+  { select (concat(\" \", group_concat(distinct ?cur_pkh; separator=\" \"), \" \") as ?curator_pkhs) where {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?cur_g . }
+      graph ?cur_g {
+        ?cur_ri a gen:RoleInstantiation ; npa:forSpace <https://w3id.org/spaces/FAIR-Implementation-Space> ;
+          gen:hasRole <https://w3id.org/np/RAxIxwWh0xiHc3W-h3JvGjz6pHLQrwKSffj-OsqdWWzEc/curatorRole> ; npa:forAgent ?cur_agent .
+        ?cur_acct a npa:AccountState ; npa:agent ?cur_agent ; npa:pubkey ?cur_pkh .
+      }
+    }
+  } }
+  filter not exists {
+    graph ?daf { ?disapproverf npx:disapprovesOf ?fipnp . }
+    graph npa:graph { ?dnpf np:hasAssertion ?daf ; npa:hasValidSignatureForPublicKeyHash ?dpkf . filter not exists { ?dxf npx:invalidates ?dnpf ; npa:hasValidSignatureForPublicKeyHash ?dpkf . } }
+    filter(contains(?curator_pkhs, concat(\" \", ?dpkf, \" \")))
+  }
+  bind(replace(str(?question), \"^.*FIP-Question-\", \"\") as ?qcode)
+  optional { graph npa:graph { ?qnp2 npx:introduces ?question ; np:hasAssertion ?qa2 . } graph ?qa2 { ?question fip:refers-to-principle ?principle . } }
+  bind(replace(str(?principle), \"^.*/\", \"\") as ?principle_label)
+
+  optional {
+    graph npa:graph { ?cnp npx:hasNanopubType fip:FAIR-Implementation-Community ; npx:introduces|npx:describes ?community ; np:hasAssertion ?ca ; npa:hasValidSignatureForPublicKey ?cpk . filter not exists { ?cx npx:invalidates ?cnp ; npa:hasValidSignatureForPublicKey ?cpk . } }
+    graph ?ca { ?community rdfs:label ?community_label . }
+  }
+} group by ?fip order by desc(?date)
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-23T15:20:11Z"^^xsd:dateTime;
+    dct:creator <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot>;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-fsr-fip-usage;
+    npx:supersedes <https://w3id.org/np/RA9KkeDFeopdp_yAh7B-BFecl0kTLL80iU4OywybCh4pg>;
+    rdfs:label "Get the FIPs using an FSR";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzZAkv4Mu1YSUxQMriBnhYunqosX5wpuQ3FjUyzW8wTC51wjCmhsChyhS+mCx7Od+2MTDpdhxDWA+pH1r9AX508X2rIY/sbpMS+pd56e0qKPQ0t4folln1TgamPN9iOlY/yLc2x27AdipWIGXUdtL2iAcb+P/Y5dQS2AkHMS3lP2e5JBL5/bD/10qvTLKvdsqIKts8qjuLpxr9CFbsS2gLjMkXL5D2IsJ0cL5sgmIfS1inLVxIfXrS/OgqYNFqeNznUYCVWfo0g7DKjnjiICz3omeQeJFLYwlJ6PhUhYDQS6O318DGwUCwhnuXbBbwL9evZa2I/0Pwu5xpZdNLYJ5UwIDAQAB";
+    npx:hasSignature "uLdisXlh64WlEa35Xj50zzHp42VMY0B62wzrJIVNz9YLGfhaBIbUMgawnqeISY6fq8NCByZiFDx5UHipRneVOIIB+2ycEfghWusLMVzP1Hy07u7c3WI7vGdxZkc+z/eq4xGzu+RaMug2QZaXob1+dO5kVusbcRWCuqB7OLF9kCEH2gzdM8OtRkKjZLVA9E7Wyq/mJrcfvoYEJBV8SsUeHkDLHp2S3nFs7z+fsMnw1uM1/k5xSh3gbhZ1c09tU/GxCh94FM0fEltTW86kpYwfaHC3B8n5v36IrtTt0x9LcpRVodzbNk2SKB5K3m6WZre0TWeQQD3ob9aChpO2avO34g==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RAlgF8um78nQxxJhJTNMZ3tpWJOntfTULJWMWr5Fmo4zU/fairimpl-bot> .
+}
+

@@ -1,0 +1,237 @@
+@prefix this: <https://w3id.org/np/RAO_6g4pULOdmmq9y1CwPMyhFbnvxnf_HtGmwXdoZUArk> .
+@prefix sub: <https://w3id.org/np/RAO_6g4pULOdmmq9y1CwPMyhFbnvxnf_HtGmwXdoZUArk/> .
+@prefix schema: <https://schema.org/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix fabio: <http://purl.org/spar/fabio/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix conf: <https://w3id.org/scholarlydata/ontology/conference-ontology.owl#> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:description rdfs:label "has the description" .
+  
+  dct:isPartOf rdfs:label "is part of" .
+  
+  bibo:issue rdfs:label "has the issue number" .
+  
+  bibo:volume rdfs:label "has the volume number" .
+  
+  fabio:ConferenceProceedings rdfs:label "conference proceedings volume, with book" .
+  
+  fabio:Journal rdfs:label "journal" .
+  
+  fabio:JournalIssue rdfs:label "issue of a journal" .
+  
+  fabio:JournalVolume rdfs:label "volume of a journal" .
+  
+  fabio:WorkshopProceedings rdfs:label "workshop proceedings volume, with book" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:label rdfs:label "has the name" .
+  
+  rdfs:seeAlso rdfs:label "has a page at" .
+  
+  owl:sameAs rdfs:label "is the same thing as" .
+  
+  skos:altLabel rdfs:label "has the other name" .
+  
+  skos:notation rdfs:label "has the code" .
+  
+  schema:Book rdfs:label "book, for a volume that is one" .
+  
+  schema:BookSeries rdfs:label "book series" .
+  
+  schema:CreativeWork rdfs:label "output (creative work), for a volume or issue that is one too" .
+  
+  schema:Periodical rdfs:label "serial (periodical)" .
+  
+  schema:PublicationIssue rdfs:label "issue" .
+  
+  schema:PublicationVolume rdfs:label "volume" .
+  
+  schema:publisher rdfs:label "has the publisher" .
+  
+  sub:altlabel a nt:LiteralPlaceholder;
+    rdfs:label "another name" .
+  
+  sub:description a nt:LongLiteralPlaceholder;
+    rdfs:label "a description" .
+  
+  sub:event a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "IRI of the event or event series whose proceedings it holds";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https%3A%2F%2Fschema.org%2FEvent" .
+  
+  sub:isbn a nt:LiteralPlaceholder;
+    rdfs:label "ISBN of a volume that is a book, without hyphens";
+    nt:hasDatatype <https://bioregistry.io/registry/isbn>;
+    nt:hasRegex "[0-9]{9}[0-9X]|[0-9]{13}" .
+  
+  sub:issn a nt:LiteralPlaceholder;
+    rdfs:label "ISSN of one medium of a serial, e.g. 1314-4049";
+    nt:hasDatatype <https://bioregistry.io/registry/issn>;
+    nt:hasRegex "[0-9]{4}-[0-9]{3}[0-9X]" .
+  
+  sub:issue a nt:LiteralPlaceholder;
+    rdfs:label "issue number" .
+  
+  sub:kind a nt:RestrictedChoicePlaceholder;
+    rdfs:label "kind";
+    nt:possibleValue fabio:ConferenceProceedings, fabio:Journal, fabio:JournalIssue, fabio:JournalVolume,
+      fabio:WorkshopProceedings, schema:Book, schema:BookSeries, schema:CreativeWork .
+  
+  sub:label a nt:LiteralPlaceholder;
+    rdfs:label "the name; for a volume or issue without a title, the serial's name and its numbers" .
+  
+  sub:page a nt:ExternalUriPlaceholder;
+    rdfs:label "address of a page about it" .
+  
+  sub:publicationsource a nt:IntroducedResource, nt:UriPlaceholder;
+    rdfs:label "ISSN-L IRI (for a serial), DOI, or a new short name" .
+  
+  sub:publisher a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "ROR ID or other IRI of the publisher";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https%3A%2F%2Fschema.org%2FOrganization" .
+  
+  sub:sameas a nt:ExternalUriPlaceholder;
+    rdfs:label "another IRI of the same thing" .
+  
+  sub:sourcetype a nt:RestrictedChoicePlaceholder;
+    rdfs:label "a serial, a volume or an issue";
+    nt:hasDefaultValue schema:Periodical;
+    nt:possibleValue schema:Periodical, schema:PublicationIssue, schema:PublicationVolume .
+  
+  sub:st01 rdf:object sub:sourcetype;
+    rdf:predicate rdf:type;
+    rdf:subject sub:publicationsource .
+  
+  sub:st01a a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:kind;
+    rdf:predicate rdf:type;
+    rdf:subject sub:publicationsource .
+  
+  sub:st02 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:publicationsource .
+  
+  sub:st03 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:altlabel;
+    rdf:predicate skos:altLabel;
+    rdf:subject sub:publicationsource .
+  
+  sub:st04 a nt:OptionalStatement;
+    rdf:object sub:description;
+    rdf:predicate dct:description;
+    rdf:subject sub:publicationsource .
+  
+  sub:st04a a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:whole;
+    rdf:predicate dct:isPartOf;
+    rdf:subject sub:publicationsource .
+  
+  sub:st04b a nt:OptionalStatement;
+    rdf:object sub:volume;
+    rdf:predicate bibo:volume;
+    rdf:subject sub:publicationsource .
+  
+  sub:st04c a nt:OptionalStatement;
+    rdf:object sub:issue;
+    rdf:predicate bibo:issue;
+    rdf:subject sub:publicationsource .
+  
+  sub:st05 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:issn;
+    rdf:predicate skos:notation;
+    rdf:subject sub:publicationsource .
+  
+  sub:st05a a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:isbn;
+    rdf:predicate skos:notation;
+    rdf:subject sub:publicationsource .
+  
+  sub:st06 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:publisher;
+    rdf:predicate schema:publisher;
+    rdf:subject sub:publicationsource .
+  
+  sub:st06a a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:event;
+    rdf:predicate conf:isProceedingsOf;
+    rdf:subject sub:publicationsource .
+  
+  sub:st07 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:sameas;
+    rdf:predicate owl:sameAs;
+    rdf:subject sub:publicationsource .
+  
+  sub:st08 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:page;
+    rdf:predicate rdfs:seeAlso;
+    rdf:subject sub:publicationsource .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Describes a publication source, that is a serial that outputs appear in, such as a journal, a book series or a proceedings series, or a volume or issue of one, following the Research Metadata Schema. A proceedings volume is one whether or not it is part of a series. A volume or issue can be an output too, and a conference is an event. The publication source is named by its ISSN-L, for a serial, or else by its DOI, or else by a newly minted IRI, or else, where it is known only as a name on another record, by a globally unique IRI (without persistent metadata).";
+    dct:isVersionOf <https://w3id.org/np/RAJfRGlpqrkcSJVILAuqC4ICRIwJdUHc8GmR7OSXMkYHk/template>;
+    rdfs:label "Describing a publication source";
+    gen:governedBy <https://w3id.org/spaces/pensoft>;
+    nt:hasNanopubLabelPattern "${label}";
+    nt:hasStatement sub:st01, sub:st01a, sub:st02, sub:st03, sub:st04, sub:st04a, sub:st04b,
+      sub:st04c, sub:st05, sub:st05a, sub:st06, sub:st06a, sub:st07, sub:st08;
+    nt:hasTag "Pensoft";
+    nt:hasTargetNanopubType schema:Periodical .
+  
+  sub:volume a nt:LiteralPlaceholder;
+    rdfs:label "volume number" .
+  
+  sub:whole a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "IRI of the serial or volume it is part of";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https%3A%2F%2Fschema.org%2FPeriodical",
+      "https://w3id.org/np/l/nanopub-query-1.1/api/RAom4OoQ8U2K6A629YRXKo9-XU-ZJM7-KZs1h11OD6c1w/find-things?type=https%3A%2F%2Fschema.org%2FPublicationVolume" .
+  
+  conf:isProceedingsOf rdfs:label "holds the proceedings of" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-11-24T13:51:20.192+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces <https://w3id.org/np/RAJfRGlpqrkcSJVILAuqC4ICRIwJdUHc8GmR7OSXMkYHk/template>;
+    npx:supersedes <https://w3id.org/np/RAERfJN1XQaW9szgcmAtPrRT-ZSIUg_a-G6vgGoaN07qE>;
+    rdfs:label "Describing a publication source";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "hEN6zzhUL+O5Bu/+k4jD2rF0jS/LNWipk0OWy+8ufMHtiYG9Q51Xw87B8sxOjqHKYryZhlqeP8OSM9DF5VjyJCyQzk+NmDHDDm7aAjoo3hel5LsLQG2aerJnJxRyX5x1KBiN90kDNV9CA49t5fa5rr8GLSAfCcjwGxrnf3NEjbc=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

@@ -1,0 +1,83 @@
+@prefix this: <https://w3id.org/np/RACc41yof6PQ-kCJrpUIOEyKLUKfFo0jt2HPRYVO5_qUg> .
+@prefix sub: <https://w3id.org/np/RACc41yof6PQ-kCJrpUIOEyKLUKfFo0jt2HPRYVO5_qUg/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  npx:approvesOf rdfs:label "approves of" .
+  
+  npx:disapprovesOf rdfs:label "disapproves of" .
+  
+  rdfs:comment rdfs:label "has the comment" .
+  
+  sub:approveOrDisapprove a nt:RestrictedChoicePlaceholder;
+    rdfs:label "choose approve or disapprove";
+    nt:possibleValue npx:approvesOf, npx:disapprovesOf .
+  
+  sub:comment a nt:LongLiteralPlaceholder;
+    rdfs:label "optional free-text comment about the (dis)approval" .
+  
+  sub:nanopub a nt:TrustyUriPlaceholder;
+    rdfs:label "nanopublication URI" .
+  
+  sub:st1 rdf:object sub:nanopub;
+    rdf:predicate sub:approveOrDisapprove;
+    rdf:subject nt:CREATOR .
+  
+  sub:st2 a nt:OptionalStatement;
+    rdf:object sub:comment;
+    rdf:predicate rdfs:comment;
+    rdf:subject nt:ASSERTION .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:isVersionOf <https://w3id.org/np/RAkhTlKa-i0miq_DN3V4HSv-btlDgwzg8qPUesrsJ0k9Q/templateKind>;
+    rdfs:label "Approving or disapproving of a nanopublication";
+    gen:governedBy <https://w3id.org/spaces/knowledgepixels/nanodash>;
+    nt:hasNanopubLabelPattern "${approveOrDisapprove} ${nanopub}";
+    nt:hasStatement sub:st1, sub:st2;
+    nt:hasTag "Meta";
+    nt:hasTargetNanopubType npx:approvesOf, npx:disapprovesOf .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-04T16:58:41.219+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces <https://w3id.org/np/RAkhTlKa-i0miq_DN3V4HSv-btlDgwzg8qPUesrsJ0k9Q/templateKind>;
+    npx:supersedes <http://purl.org/np/RAx2PsXNbCcxYh3sOSScV9H0-tqyETuKjyHsgD6FPC3_E>;
+    rdfs:label "Approving or disapproving of a nanopublication";
+    skos:changeNote "Sets the nanopublication types npx:approvesOf and npx:disapprovesOf (nt:hasTargetNanopubType) on every nanopublication made from this template. With the optional comment, the assertion has a second predicate, so that an approval or disapproval with a comment had no type: registries did not list it as an approval, and queries on the two type repositories did not find it. Both types are set whichever of the two is chosen; the predicate of the statement tells them apart. This version also brings the two lines of this template together: it supersedes the earlier line (RAx2PsXN...) and is the next version of the one governed by the Nanodash space (RAkhTlKa...).";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "C3aGXw3kMiVmhcxf4qy+Bh/nUFw8c6Ym5jWkEIomlOBnQ/H6m8xQjGMmWKGSSjbccNcU4+iba3zSDkgWIGlBoVQxdIS54oIQmQrfT+KICCJq/J0Xd7YXoB8DF6ygANj8iho82xNLCkdX5pRVZpq1SM8lI64HT4Mrz1xv2xalGKg=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

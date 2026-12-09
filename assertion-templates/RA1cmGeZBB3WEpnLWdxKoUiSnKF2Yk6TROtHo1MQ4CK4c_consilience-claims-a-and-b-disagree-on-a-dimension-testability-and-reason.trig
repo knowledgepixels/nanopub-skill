@@ -1,0 +1,195 @@
+@prefix this: <https://w3id.org/np/RA1cmGeZBB3WEpnLWdxKoUiSnKF2Yk6TROtHo1MQ4CK4c> .
+@prefix sub: <https://w3id.org/np/RA1cmGeZBB3WEpnLWdxKoUiSnKF2Yk6TROtHo1MQ4CK4c/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:identifier rdfs:label "has the identifier" .
+  
+  <http://qudt.org/schema/qudt/unit> rdfs:label "in the unit" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  <https://theconsilience.io/ns/cv#Disagreement> rdfs:label "disagreement" .
+  
+  <https://theconsilience.io/ns/cv#NotYetTestable> rdfs:label "not yet testable" .
+  
+  <https://theconsilience.io/ns/cv#TestableNow> rdfs:label "testable now" .
+  
+  <https://theconsilience.io/ns/cv#TestableUnderAssumption> rdfs:label "testable under a stated assumption" .
+  
+  <https://theconsilience.io/ns/cv#assumption> rdfs:label "under the assumption" .
+  
+  <https://theconsilience.io/ns/cv#claimA> rdfs:label "compares claim A" .
+  
+  <https://theconsilience.io/ns/cv#claimB> rdfs:label "with claim B" .
+  
+  <https://theconsilience.io/ns/cv#dimension> rdfs:label "concerns the dimension" .
+  
+  <https://theconsilience.io/ns/cv#floor> rdfs:label "beyond the floor" .
+  
+  <https://theconsilience.io/ns/cv#instrument> rdfs:label "can be tested with the instrument" .
+  
+  <https://theconsilience.io/ns/cv#margin> rdfs:label "differs by the margin" .
+  
+  <https://theconsilience.io/ns/cv#observable> rdfs:label "bears on the observable" .
+  
+  <https://theconsilience.io/ns/cv#testability> rdfs:label "has testability" .
+  
+  <https://theconsilience.io/ns/cv#testabilityReason> rdfs:label "for the reason" .
+  
+  sub:assumption a nt:LongLiteralPlaceholder;
+    rdfs:label "the assumption (if testable under one)" .
+  
+  sub:claimA a nt:ExternalUriPlaceholder;
+    rdfs:label "claim A (the claim IRI its claim card introduces)" .
+  
+  sub:claimB a nt:ExternalUriPlaceholder;
+    rdfs:label "claim B (the claim IRI its claim card introduces)" .
+  
+  sub:dimension a nt:ExternalUriPlaceholder;
+    rdfs:label "dimension of disagreement" .
+  
+  sub:disagreement a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this disagreement" .
+  
+  sub:floor a nt:LiteralPlaceholder;
+    rdfs:label "floor applied";
+    nt:hasDatatype xsd:decimal .
+  
+  sub:identifier a nt:LiteralPlaceholder;
+    rdfs:label "identifier of the record in its source repository" .
+  
+  sub:instrument a nt:ExternalUriPlaceholder;
+    rdfs:label "instrument or technique that could test it" .
+  
+  sub:margin a nt:LiteralPlaceholder;
+    rdfs:label "margin";
+    nt:hasDatatype xsd:decimal .
+  
+  sub:observable a nt:ExternalUriPlaceholder;
+    rdfs:label "observable it bears on" .
+  
+  sub:reason a nt:LongLiteralPlaceholder;
+    rdfs:label "why (the reason for this testability)" .
+  
+  sub:st01 rdf:object <https://theconsilience.io/ns/cv#Disagreement>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:disagreement .
+  
+  sub:st02 rdf:object sub:identifier;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:disagreement .
+  
+  sub:st03 rdf:object sub:claimA;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimA>;
+    rdf:subject sub:disagreement .
+  
+  sub:st04 rdf:object sub:claimB;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimB>;
+    rdf:subject sub:disagreement .
+  
+  sub:st05 rdf:object sub:dimension;
+    rdf:predicate <https://theconsilience.io/ns/cv#dimension>;
+    rdf:subject sub:disagreement .
+  
+  sub:st06 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:observable;
+    rdf:predicate <https://theconsilience.io/ns/cv#observable>;
+    rdf:subject sub:disagreement .
+  
+  sub:st07 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:instrument;
+    rdf:predicate <https://theconsilience.io/ns/cv#instrument>;
+    rdf:subject sub:disagreement .
+  
+  sub:st08 rdf:object sub:testability;
+    rdf:predicate <https://theconsilience.io/ns/cv#testability>;
+    rdf:subject sub:disagreement .
+  
+  sub:st09 rdf:object sub:reason;
+    rdf:predicate <https://theconsilience.io/ns/cv#testabilityReason>;
+    rdf:subject sub:disagreement .
+  
+  sub:st10 a nt:OptionalStatement;
+    rdf:object sub:assumption;
+    rdf:predicate <https://theconsilience.io/ns/cv#assumption>;
+    rdf:subject sub:disagreement .
+  
+  sub:st11 rdf:object sub:margin;
+    rdf:predicate <https://theconsilience.io/ns/cv#margin>;
+    rdf:subject sub:disagreement .
+  
+  sub:st12 rdf:object sub:floor;
+    rdf:predicate <https://theconsilience.io/ns/cv#floor>;
+    rdf:subject sub:disagreement .
+  
+  sub:st13 rdf:object sub:unit;
+    rdf:predicate <http://qudt.org/schema/qudt/unit>;
+    rdf:subject sub:disagreement .
+  
+  sub:st20 a nt:GroupedStatement, nt:OptionalStatement;
+    nt:hasStatement sub:st11, sub:st12, sub:st13 .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Two claims take different values on the same dimension. The record names the dimension of disagreement, the observables the disagreement bears on and the instruments that could measure them (separate fields; either may be absent if the source names none), and a testability status: testable now, testable under a stated assumption, or not yet testable, always with the reason. For measured claims, the margin and the floor are given in one unit. Claim A and claim B are the claim IRIs their claim-card nanopublications introduce. A disagreement is a statement about two claims, not a verdict on either.";
+    dct:isVersionOf sub:template;
+    rdfs:label "Consilience: claims A and B disagree on a dimension; testability and reason";
+    gen:governedBy <https://w3id.org/spaces/consilience>;
+    nt:hasNanopubLabelPattern "Disagreement: ${identifier}";
+    nt:hasStatement sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06, sub:st07,
+      sub:st08, sub:st09, sub:st10, sub:st11, sub:st12, sub:st13, sub:st20;
+    nt:hasTag "Consilience";
+    nt:hasTargetNanopubType <https://theconsilience.io/ns/cv#Disagreement> .
+  
+  sub:testability a nt:RestrictedChoicePlaceholder;
+    rdfs:label "testability";
+    nt:possibleValue <https://theconsilience.io/ns/cv#NotYetTestable>, <https://theconsilience.io/ns/cv#TestableNow>,
+      <https://theconsilience.io/ns/cv#TestableUnderAssumption> .
+  
+  sub:unit a nt:ExternalUriPlaceholder;
+    rdfs:label "unit of margin and floor" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0008-3375-7858 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-3375-7858 foaf:name "Anuja Khatri" .
+  
+  this: dct:created "2026-12-02T18:41:32.439+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-3375-7858;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    npx:supersedes <https://w3id.org/np/RAvlFcbPa5pxTNcz8r_uYIDAXRuieEgMgSnPlzBHibUjY>;
+    rdfs:label "Consilience: claims A and B disagree on a dimension; testability and reason";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnVHdGqFqkAq1UtBF89BhwuND7xVDDNJNFlJ/upzaqxZei7Htg+Y8GV9HivdyuMjli59WSDrTnpJHMRjSWC8Ha/uTyapbpF5c/500BOqctLzuc01pxjPqFhyfSo5UCK6XIVcqTfCJ6Y5IAmkVblpChBIfBZed01azfvOlSSAkVkJHnWWvMp3ejkRcp0WNrq8LSMKdvHlX55zQZ34fzm952YBAwoEqJcoyNy2CrtYRseneI+NQ7g3sdvtEh8KxfabWKGjAvdWfIh4h3wDhoG+bsXGx5dsFCdrAdRkJZ2KmP2UByyKc56/p8vTLjBTGFoMPFXiNNm8Zsy4Zwdjx2MRIwIDAQAB";
+    npx:hasSignature "QuxBPo7kJQ5w1uCVvLUHvaKMOhEpH0UYbNTYHSlxaUPeqalJn2N6EKBu2swSb/pKEuRJ2FfvATXo5yxU7Mryj4AdYaaOUCyuFkIlTdVf1bE1rjZ20L7PqmvxZSrppODOBtux09bTcgZhjA8EkCpipNpnlDpSA0Gz6ccTWf93zy0fC5Z79UdUW6f3jr3aeHaRevQIFytOeRMxj0hID1aNU94qVuFS8uGAqIa/RL1NeCXi4uWIUCEmKXzW3tB45aC3TnOgWVLJHM79//KsHaKVcXJL96KIYPOJ1AkGUXPtAwCovfCFQTrnLwxX8Sp+Lidm3sYcrN5yng3ExjcYj0BJaQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RALXyTyKDxI0Vn52y2zbUn7vOopULhdzIVmF84UUyRGdE/consilience-engine> .
+}
+

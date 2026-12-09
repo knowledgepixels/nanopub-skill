@@ -1,0 +1,143 @@
+@prefix this: <https://w3id.org/np/RASBAymhRGXxO-ETvc9hNedrgwsiqJKeu4McTtgxKO228> .
+@prefix sub: <https://w3id.org/np/RASBAymhRGXxO-ETvc9hNedrgwsiqJKeu4McTtgxKO228/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ns1: <http://purl.org/np/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:description rdfs:label "can be described as follows: - gives a thing (left) a human-readable description (right)" .
+  
+  dct:isPartOf rdfs:label "is part of" .
+  
+  rdf:type rdfs:label "is a - asserts that the given thing (left) belongs to the given class (right)" .
+  
+  rdfs:label rdfs:label "is called - connects an identifier to a human-readable name for it" .
+  
+  rdfs:seeAlso rdfs:label "is further explained at - connects an identifier to a link with further information about it" .
+  
+  <http://www.w3.org/2002/07/owl#NamedIndividual> rdfs:label "named individual - a concrete or abstract thing that is given an identifier and a name" .
+  
+  <http://www.w3.org/2002/07/owl#Thing> rdfs:label "thing - the class representing everything" .
+  
+  <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> a nt:IntroducedResource;
+    rdfs:label "URI suffix - the formal identifier of the individual";
+    nt:possibleValue <http://www.w3.org/2002/07/owl#Thing>;
+    nt:possibleValuesFromApi "http://purl.org/nanopub/api/find_signed_things?type=http%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23Class&searchterm=",
+      "https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en&format=json&limit=5&search=" .
+  
+  sub:description a nt:LongLiteralPlaceholder;
+    rdfs:label "description of the individual" .
+  
+  sub:name a nt:LiteralPlaceholder;
+    rdfs:label "the name of the individual" .
+  
+  sub:seeAlsoLink a nt:UriPlaceholder;
+    rdfs:label "a URL to the GitHub issue where this term is discussed" .
+  
+  sub:st0 rdf:object <http://www.w3.org/2002/07/owl#NamedIndividual>;
+    rdf:predicate rdf:type;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st1 rdf:object <https://w3id.org/iadopt/term/Term>;
+    rdf:predicate rdf:type;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st2 rdf:object sub:name;
+    rdf:predicate rdfs:label;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st3 rdf:object sub:description;
+    rdf:predicate dct:description;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st4 rdf:object sub:status;
+    rdf:predicate <https://w3id.org/iadopt/term/has-status>;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st5 a nt:OptionalStatement;
+    dct:description "A provisional term should either request for getting included in a terminology or being replaced by a term within a known terminology once it is available.";
+    rdf:object sub:vocabulary;
+    rdf:predicate <https://w3id.org/iadopt/term/requests-inclusion-in>;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st6 a nt:OptionalStatement;
+    rdf:object sub:vocabularyURI;
+    rdf:predicate <https://w3id.org/iadopt/term/replaced-by>;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st7 rdf:object sub:seeAlsoLink;
+    rdf:predicate rdfs:seeAlso;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:st8 rdf:object <https://w3id.org/iadopt/term/>;
+    rdf:predicate dct:isPartOf;
+    rdf:subject <https://w3id.org/iadopt/term/~~ARTIFACTCODE~~> .
+  
+  sub:status a nt:RestrictedChoicePlaceholder;
+    rdfs:label "term status";
+    nt:possibleValue <https://w3id.org/iadopt/term/Deprecated>, <https://w3id.org/iadopt/term/Draft> .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Defines a new provisional term required for an I-ADOPT component where it is missing as an instance of https://w3id.org/iadopt/term/Term.";
+    dct:isVersionOf <https://w3id.org/np/RAlaHJq9VlCDKdU7nxkmZkJ_Fbqhm0-rvnDLzlzGKm2QQ/template>;
+    rdfs:label "Defining a new individual for I-ADOPT components";
+    gen:governedBy <https://w3id.org/spaces/I-ADOPT>;
+    nt:hasNanopubLabelPattern "${name}";
+    nt:hasStatement sub:st0, sub:st1, sub:st2, sub:st3, sub:st4, sub:st5, sub:st6, sub:st7,
+      sub:st8;
+    nt:hasTag "Terms" .
+  
+  sub:vocabulary a nt:ExternalUriPlaceholder;
+    rdfs:label "vocabulary / ontology";
+    nt:possibleValuesFromApi "http://purl.org/nanopub/api/find_signed_things?type=http://www.w3.org/2002/07/owl%23Ontology&searchterm=" .
+  
+  sub:vocabularyURI a nt:ExternalUriPlaceholder;
+    rdfs:label "IRI of the superseeding vocabulary term" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0003-2195-3997 .
+}
+
+sub:pubinfo {
+  orcid:0000-0003-2195-3997 foaf:name "Barbara Magagna" .
+  
+  this: dct:created "2026-12-02T14:30:05.132Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0003-2195-3997;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces <https://w3id.org/np/RAlaHJq9VlCDKdU7nxkmZkJ_Fbqhm0-rvnDLzlzGKm2QQ/template>;
+    npx:supersedes <https://w3id.org/np/RAlaHJq9VlCDKdU7nxkmZkJ_Fbqhm0-rvnDLzlzGKm2QQ>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Defining a new individual for I-ADOPT components";
+    nt:wasCreatedFromProvenanceTemplate ns1:RANwQa4ICWS5SOjw7gp99nBpXBasapwtZF1fIM3H2gYTM;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCM0tu3I/KK6A/qPha/6pfngQZ4LBQpLnKAcIUuZLnSEb0epJ2IoY3zh/4N42us/6LpCHgZZZtSOTm5/KVo+OTDIqo294PpEZAO70u5DcMcGMC5OufzxGKs3Dwdo6XqPiDHxXuiaKCTO7/ABWAi7CtFoMrqJAHfeyqe82dAiH2IiwIDAQAB";
+    npx:hasSignature "grs5YW2ttz83iPw6f8qdHkIu3DH2E55KWNDONi9I4v+0IDeoxs4/pJqG+JlLa7MtEbCS2ntVneZPbq/Rb9Xkc2zdSGDJi9HAlfk4Loza/6GifoXS+d38ktNmnWRc+ffapXZTCV2jZ4omJZwCuft7aM/xkyy2HoumUzeBP/hZOLU=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0003-2195-3997 .
+  
+  <https://w3id.org/spaces/I-ADOPT> nt:hasLabelFromApi "I-ADOPT" .
+}
+

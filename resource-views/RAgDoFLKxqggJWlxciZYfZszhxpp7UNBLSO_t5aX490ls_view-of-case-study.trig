@@ -1,0 +1,61 @@
+@prefix this: <https://w3id.org/np/RAgDoFLKxqggJWlxciZYfZszhxpp7UNBLSO_t5aX490ls> .
+@prefix sub: <https://w3id.org/np/RAgDoFLKxqggJWlxciZYfZszhxpp7UNBLSO_t5aX490ls/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:list-case-study-view a gen:ResourceView, gen:TabularView;
+    dct:isVersionOf <https://w3id.org/np/RAK7E0Y_hjMGdevTbuwhQWLC1C5jng-BjtBGfb0GX3CxY/list-case-study-kind>;
+    dct:title "List of Case Studies";
+    rdfs:label "View of case study";
+    gen:appliesToInstancesOf <https://w3id.org/fff/Case-Study>;
+    gen:hasStructuralPosition "1.1.caseStudies";
+    gen:hasViewQuery <https://w3id.org/np/RAvyKzl-T4UADwwWtgGteWbbw-E8dWnn4uXfi-0qyjL64/get-all-cs>;
+    gen:hasViewQueryTargetField "void" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0003-2195-3997 .
+}
+
+sub:pubinfo {
+  orcid:0000-0003-2195-3997 foaf:name "Barbara Magagna" .
+  
+  this: dct:created "2026-12-03T17:03:10.407Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0003-2195-3997;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:list-case-study-view;
+    npx:introduces <https://w3id.org/np/RAK7E0Y_hjMGdevTbuwhQWLC1C5jng-BjtBGfb0GX3CxY/list-case-study-kind>;
+    npx:supersedes <https://w3id.org/np/RAK7E0Y_hjMGdevTbuwhQWLC1C5jng-BjtBGfb0GX3CxY>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAXFrtnNYw2ns09arwNhIpA87WP3aNO2AIIckhjydKJGI> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCM0tu3I/KK6A/qPha/6pfngQZ4LBQpLnKAcIUuZLnSEb0epJ2IoY3zh/4N42us/6LpCHgZZZtSOTm5/KVo+OTDIqo294PpEZAO70u5DcMcGMC5OufzxGKs3Dwdo6XqPiDHxXuiaKCTO7/ABWAi7CtFoMrqJAHfeyqe82dAiH2IiwIDAQAB";
+    npx:hasSignature "DAcxh2hByiH8ea1yrD6aYhwBmEX1t7iJEgrxYGO+tKA9ZsjARorNLUjpd/JZ8EuIQbZvv1nOHk7R7DHKASpaWYx33GMQnGgZTb+wPWVBozzza7TCIPVZjHw8RuYbE+Z2JKFu3vsu7/7jPrl8jVR0OB8U4mctHAUfMl1gA9ykuxs=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0003-2195-3997 .
+  
+  <https://w3id.org/np/RAvyKzl-T4UADwwWtgGteWbbw-E8dWnn4uXfi-0qyjL64/get-all-cs> nt:hasLabelFromApi
+      "Get case studies - This query returns all case studies" .
+}
+

@@ -1,0 +1,128 @@
+@prefix this: <https://w3id.org/np/RAOZTTpLeV5MLJWLr6LYZRqObnCtc3XrH3sRoNwQTz-Uk> .
+@prefix sub: <https://w3id.org/np/RAOZTTpLeV5MLJWLr6LYZRqObnCtc3XrH3sRoNwQTz-Uk/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix ddiv: <http://liddi.stanford.edu/LIDDI_vocabulary:> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dv: <http://bio2rdf.org/drugbank_vocabulary:> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dv:ddi-interactor-in rdfs:label "is an interactor in" .
+  
+  ddiv:Drug-Drug-Interaction rdfs:label "drug-drug interaction" .
+  
+  dct:identifier rdfs:label "has the identifier" .
+  
+  dct:title rdfs:label "has the title" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:label rdfs:label "has the label" .
+  
+  sub:drug1 a nt:ExternalUriPlaceholder;
+    rdfs:label "first drug, e.g. http://liddi.stanford.edu/LIDDI:SID4107";
+    nt:hasRegex "http://liddi[.]stanford[.]edu/LIDDI:SID[0-9]+" .
+  
+  sub:drug2 a nt:ExternalUriPlaceholder;
+    rdfs:label "second drug, e.g. http://liddi.stanford.edu/LIDDI:SID1601";
+    nt:hasRegex "http://liddi[.]stanford[.]edu/LIDDI:SID[0-9]+" .
+  
+  sub:event a nt:ExternalUriPlaceholder;
+    rdfs:label "event, e.g. http://liddi.stanford.edu/LIDDI:EID4965";
+    nt:hasRegex "http://liddi[.]stanford[.]edu/LIDDI:EID[0-9]+" .
+  
+  sub:identifier a nt:LiteralPlaceholder;
+    rdfs:label "identifier, e.g. LIDDI_resource:SID4107_SID1601_EID4965" .
+  
+  sub:interaction a nt:IntroducedResource, nt:UriPlaceholder;
+    rdfs:label "ID of the interaction, e.g. SID4107_SID1601_EID4965";
+    nt:hasPrefix "http://liddi.stanford.edu/LIDDI_resource:";
+    nt:hasPrefixLabel "LIDDI_resource:" .
+  
+  sub:label a nt:LiteralPlaceholder;
+    rdfs:label "label: the title followed by the identifier in square brackets";
+    nt:hasLanguageTag "en" .
+  
+  sub:st1 rdf:object sub:interaction;
+    rdf:predicate dv:ddi-interactor-in;
+    rdf:subject sub:drug1 .
+  
+  sub:st2 rdf:object sub:interaction;
+    rdf:predicate dv:ddi-interactor-in;
+    rdf:subject sub:drug2 .
+  
+  sub:st3 a nt:OptionalStatement;
+    rdf:object sub:interaction;
+    rdf:predicate dv:ddi-interactor-in;
+    rdf:subject sub:event .
+  
+  sub:st4 rdf:object ddiv:Drug-Drug-Interaction;
+    rdf:predicate rdf:type;
+    rdf:subject sub:interaction .
+  
+  sub:st5 rdf:object sub:identifier;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:interaction .
+  
+  sub:st6 rdf:object sub:title;
+    rdf:predicate dct:title;
+    rdf:subject sub:interaction .
+  
+  sub:st7 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:interaction .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A drug-drug interaction of the Linked Drug-Drug Interactions (LIDDI) dataset: two drugs and, where one is specified, the adverse event they are involved in together.";
+    dct:isVersionOf sub:template;
+    rdfs:label "LIDDI drug-drug interaction";
+    gen:governedBy <https://w3id.org/spaces/liddi>;
+    nt:hasStatement sub:st1, sub:st2, sub:st3, sub:st4, sub:st5, sub:st6, sub:st7;
+    nt:hasTag "LIDDI";
+    nt:hasTargetNanopubType ddiv:Drug-Drug-Interaction .
+  
+  sub:title a nt:LiteralPlaceholder;
+    rdfs:label "title, e.g. DDI between sitagliptin and carvedilol - Event - Parkinsonism.";
+    nt:hasLanguageTag "en" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-08T11:13:12.830+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    rdfs:label "LIDDI drug-drug interaction";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "XePZgOHpLsrD+l0i3fNl3/qnT8N6+j2MLr5LZX053x52P9J5TdgLSsNbIuZmlY0Qh41qoAmvvt1YRnq1Atklo91kRuQlta2nCWwfa/3t1G+w4/7ectW89d8YdTFd+va+q7idtnOoAIB6gXBXGc7tkxsG2NfT3nxmnXmliKsIQwg=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

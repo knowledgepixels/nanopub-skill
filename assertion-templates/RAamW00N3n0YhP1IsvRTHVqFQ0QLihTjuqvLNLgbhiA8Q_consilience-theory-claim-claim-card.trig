@@ -1,0 +1,169 @@
+@prefix this: <https://w3id.org/np/RAamW00N3n0YhP1IsvRTHVqFQ0QLihTjuqvLNLgbhiA8Q> .
+@prefix sub: <https://w3id.org/np/RAamW00N3n0YhP1IsvRTHVqFQ0QLihTjuqvLNLgbhiA8Q/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  dct:identifier rdfs:label "has the identifier" .
+  
+  dct:source rdfs:label "comes from the source document" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  <https://theconsilience.io/ns/cv#Asserts> rdfs:label "asserts" .
+  
+  <https://theconsilience.io/ns/cv#Denies> rdfs:label "denies" .
+  
+  <https://theconsilience.io/ns/cv#ReviewedParaphrase> rdfs:label "a paraphrase reviewed by a person, not a quotation" .
+  
+  <https://theconsilience.io/ns/cv#TheoryClaim> rdfs:label "theory claim" .
+  
+  <https://theconsilience.io/ns/cv#claimStatement> rdfs:label "has the claim statement" .
+  
+  <https://theconsilience.io/ns/cv#dimension> rdfs:label "concerns the dimension" .
+  
+  <https://theconsilience.io/ns/cv#pageLocator> rdfs:label "at the page" .
+  
+  <https://theconsilience.io/ns/cv#polarity> rdfs:label "has the polarity" .
+  
+  <https://theconsilience.io/ns/cv#position> rdfs:label "takes the position" .
+  
+  <https://theconsilience.io/ns/cv#restsOn> rdfs:label "rests on the source location" .
+  
+  <https://theconsilience.io/ns/cv#statementForm> rdfs:label "has a statement that is" .
+  
+  <https://theconsilience.io/ns/cv#theory> rdfs:label "is a claim of the theory" .
+  
+  sub:claim a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this claim (its IRI is the claim's identity)" .
+  
+  sub:claimId a nt:LiteralPlaceholder;
+    rdfs:label "claim identifier in the source repository" .
+  
+  sub:dimension a nt:ExternalUriPlaceholder;
+    rdfs:label "dimension of commitment" .
+  
+  sub:document a nt:ExternalUriPlaceholder;
+    rdfs:label "source document" .
+  
+  sub:location a nt:LocalResource;
+    rdfs:label "a source location" .
+  
+  sub:page a nt:LiteralPlaceholder;
+    rdfs:label "page in the PDF read (e.g. p.4)" .
+  
+  sub:polarity a nt:RestrictedChoicePlaceholder;
+    rdfs:label "polarity";
+    nt:possibleValue <https://theconsilience.io/ns/cv#Asserts>, <https://theconsilience.io/ns/cv#Denies> .
+  
+  sub:position a nt:ExternalUriPlaceholder;
+    rdfs:label "position taken on that dimension" .
+  
+  sub:st01 rdf:object <https://theconsilience.io/ns/cv#TheoryClaim>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:claim .
+  
+  sub:st02 rdf:object sub:claimId;
+    rdf:predicate dct:identifier;
+    rdf:subject sub:claim .
+  
+  sub:st03 rdf:object sub:theory;
+    rdf:predicate <https://theconsilience.io/ns/cv#theory>;
+    rdf:subject sub:claim .
+  
+  sub:st04 rdf:object sub:statement;
+    rdf:predicate <https://theconsilience.io/ns/cv#claimStatement>;
+    rdf:subject sub:claim .
+  
+  sub:st05 rdf:object <https://theconsilience.io/ns/cv#ReviewedParaphrase>;
+    rdf:predicate <https://theconsilience.io/ns/cv#statementForm>;
+    rdf:subject sub:claim .
+  
+  sub:st06 rdf:object sub:dimension;
+    rdf:predicate <https://theconsilience.io/ns/cv#dimension>;
+    rdf:subject sub:claim .
+  
+  sub:st07 rdf:object sub:position;
+    rdf:predicate <https://theconsilience.io/ns/cv#position>;
+    rdf:subject sub:claim .
+  
+  sub:st08 a nt:OptionalStatement;
+    rdf:object sub:polarity;
+    rdf:predicate <https://theconsilience.io/ns/cv#polarity>;
+    rdf:subject sub:claim .
+  
+  sub:st09 rdf:object sub:location;
+    rdf:predicate <https://theconsilience.io/ns/cv#restsOn>;
+    rdf:subject sub:claim .
+  
+  sub:st10 rdf:object sub:document;
+    rdf:predicate dct:source;
+    rdf:subject sub:location .
+  
+  sub:st11 rdf:object sub:page;
+    rdf:predicate <https://theconsilience.io/ns/cv#pageLocator>;
+    rdf:subject sub:location .
+  
+  sub:st20 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:st09, sub:st10, sub:st11 .
+  
+  sub:statement a nt:LongLiteralPlaceholder;
+    rdfs:label "claim statement (a reviewed paraphrase, not a quotation)" .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "One claim of a scientific theory, introduced with its own IRI, which stays the same if a corrected card supersedes this one: the theory, the claim statement, the dimension of commitment it is on and the position it takes there (all IRIs), and the source locations it rests on (document and page). The statement is a paraphrase of the source that a person has reviewed; it is not a quotation. Who reviewed it, and what drafted it, are in the provenance. A page is the page of the PDF that was read, which can differ from the printed page number.";
+    dct:isVersionOf sub:template;
+    rdfs:label "Consilience: theory claim (claim card)";
+    gen:governedBy <https://w3id.org/spaces/consilience>;
+    nt:hasNanopubLabelPattern "Theory claim ${claimId}";
+    nt:hasStatement sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06, sub:st07,
+      sub:st08, sub:st09, sub:st10, sub:st11, sub:st20;
+    nt:hasTag "Consilience";
+    nt:hasTargetNanopubType <https://theconsilience.io/ns/cv#TheoryClaim> .
+  
+  sub:theory a nt:ExternalUriPlaceholder;
+    rdfs:label "theory" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0008-3375-7858 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-3375-7858 foaf:name "Anuja Khatri" .
+  
+  this: dct:created "2026-12-02T18:41:50.109+05:30"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-3375-7858;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    npx:supersedes <https://w3id.org/np/RAmOdphN9C0EvbBzcUBHfii2z-EYmcPsTwP2mLr9SsOLk>;
+    rdfs:label "Consilience: theory claim (claim card)";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnVHdGqFqkAq1UtBF89BhwuND7xVDDNJNFlJ/upzaqxZei7Htg+Y8GV9HivdyuMjli59WSDrTnpJHMRjSWC8Ha/uTyapbpF5c/500BOqctLzuc01pxjPqFhyfSo5UCK6XIVcqTfCJ6Y5IAmkVblpChBIfBZed01azfvOlSSAkVkJHnWWvMp3ejkRcp0WNrq8LSMKdvHlX55zQZ34fzm952YBAwoEqJcoyNy2CrtYRseneI+NQ7g3sdvtEh8KxfabWKGjAvdWfIh4h3wDhoG+bsXGx5dsFCdrAdRkJZ2KmP2UByyKc56/p8vTLjBTGFoMPFXiNNm8Zsy4Zwdjx2MRIwIDAQAB";
+    npx:hasSignature "BJvhLq8I5jyKwTaBSGi//mvTaZNEgiHv+ZmRLntotVg+Cf71uYE/Rb2OW5wVG4ZFfRY8mPHt9ld8yGCz+EpUFqYTesOexVAJWoZ8zLxvX1/ueP7WMhqy+cHWjhBINmMfLu5sLEYv4KOPCOK3WmjU7KgArrWm34Sq2Q0Dvlzx10mEO0uyG3uB3KLl+rPBTaAE8ObZZyVO+sDyKxLVJDH2XjHzpQ9fNe2S/ed1DhUgWU06mkBIDR7xjgipKXy7lj2Q3zhnXsNgRVxYZTcnUUzUlpudn6dint9pNJebHIqx+c4k15++X1ptMt5LoVyynKPKCM76yNJjFT8vcSs9oPx6hQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy <https://w3id.org/np/RALXyTyKDxI0Vn52y2zbUn7vOopULhdzIVmF84UUyRGdE/consilience-engine> .
+}
+

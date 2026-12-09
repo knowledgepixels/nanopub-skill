@@ -1,0 +1,304 @@
+@prefix this: <https://w3id.org/np/RAgrDEaUDGjd50jlW-RIobpyA4Ifn7_FYI8zTJDFSFm68> .
+@prefix sub: <https://w3id.org/np/RAgrDEaUDGjd50jlW-RIobpyA4Ifn7_FYI8zTJDFSFm68/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix frapo: <http://purl.org/cerif/frapo/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix ar: <http://publications.europa.eu/resource/authority/access-right/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix fdof: <https://w3id.org/fdof/ontology#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  ar:NON_PUBLIC rdfs:label "non-public" .
+  
+  ar:PUBLIC rdfs:label "public" .
+  
+  ar:RESTRICTED rdfs:label "restricted" .
+  
+  sub:accessRights a nt:RestrictedChoicePlaceholder;
+    rdfs:label "access status (EU access-right authority table)";
+    nt:possibleValue ar:NON_PUBLIC, ar:PUBLIC, ar:RESTRICTED .
+  
+  sub:accessURL a nt:ExternalUriPlaceholder;
+    rdfs:label "access URL" .
+  
+  sub:algorithm a nt:RestrictedChoicePlaceholder;
+    rdfs:label "checksum algorithm";
+    nt:hasDefaultValue spdx:checksumAlgorithm_sha256;
+    nt:possibleValue spdx:checksumAlgorithm_sha256, spdx:checksumAlgorithm_sha512 .
+  
+  sub:awarder a nt:ExternalUriPlaceholder;
+    rdfs:label "awarded by (the agent making the award, for example a funder's ROR IRI; frapo:isAwardedBy)" .
+  
+  sub:byteSize a nt:LiteralPlaceholder;
+    rdfs:label "byte size";
+    nt:hasDatatype xsd:nonNegativeInteger .
+  
+  sub:checksum a nt:LocalResource;
+    rdfs:label "checksum" .
+  
+  sub:checksumValue a nt:LiteralPlaceholder;
+    rdfs:label "checksum value";
+    nt:hasRegex "[0-9a-f]+" .
+  
+  sub:contributor a nt:ExternalUriPlaceholder;
+    rdfs:label "contributor (an ORCID or other person or organisation IRI)" .
+  
+  sub:creator a nt:ExternalUriPlaceholder;
+    rdfs:label "creator" .
+  
+  sub:description a nt:LanguageTaggedLiteralPlaceholder;
+    rdfs:label "description";
+    nt:hasLanguageTag "en" .
+  
+  sub:downloadURL a nt:ExternalUriPlaceholder;
+    rdfs:label "download URL" .
+  
+  sub:extraLabel a nt:LanguageTaggedLiteralPlaceholder;
+    rdfs:label "further label (another language)" .
+  
+  sub:extraType a nt:ExternalUriPlaceholder;
+    rdfs:label "further type of the object (a class IRI)" .
+  
+  sub:file a nt:LocalResource;
+    rdfs:label "materialisation (file)" .
+  
+  sub:funding a nt:ExternalUriPlaceholder;
+    rdfs:label "funding (the IRI of a grant object; frapo:isFundedBy, range frapo:Funding or agent)" .
+  
+  sub:grantNumber a nt:LiteralPlaceholder;
+    rdfs:label "grant number (frapo:hasGrantNumber; domain frapo:Grant, so only on a grant object)" .
+  
+  sub:issued a nt:LiteralPlaceholder;
+    rdfs:label "issued date";
+    nt:hasDatatype xsd:date .
+  
+  sub:label a nt:LanguageTaggedLiteralPlaceholder;
+    rdfs:label "label";
+    nt:hasLanguageTag "en" .
+  
+  sub:license a nt:ExternalUriPlaceholder;
+    rdfs:label "licence of the materialisation (an IRI, for example a Creative Commons licence)" .
+  
+  sub:mediaType a nt:ExternalUriPlaceholder;
+    rdfs:label "media type";
+    nt:hasPrefix "http://www.iana.org/assignments/media-types/";
+    nt:hasPrefixLabel "IANA media type" .
+  
+  sub:policy a nt:ExternalUriPlaceholder;
+    rdfs:label "access policy (the IRI of the policy object, for example the referent of an ODRL policy record)" .
+  
+  sub:referent a nt:UriPlaceholder;
+    rdfs:label "IRI of the object" .
+  
+  sub:relation a nt:RestrictedChoicePlaceholder;
+    rdfs:label "qualified relation";
+    nt:possibleValue dct:conformsTo, dct:hasPart, dct:isPartOf, dct:references, dct:replaces,
+      dct:requires, dct:source, bibo:presentedAt, prov:wasDerivedFrom .
+  
+  sub:s0 a nt:GroupedStatement;
+    nt:hasStatement sub:s1, sub:s2 .
+  
+  sub:s1 rdf:object sub:type;
+    rdf:predicate rdf:type;
+    rdf:subject sub:referent .
+  
+  sub:s2 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:referent .
+  
+  sub:s2t a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:extraType;
+    rdf:predicate rdf:type;
+    rdf:subject sub:referent .
+  
+  sub:s2u a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:extraLabel;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:referent .
+  
+  sub:s3 a nt:OptionalStatement;
+    rdf:object sub:description;
+    rdf:predicate dct:description;
+    rdf:subject sub:referent .
+  
+  sub:s4 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:creator;
+    rdf:predicate dct:creator;
+    rdf:subject sub:referent .
+  
+  sub:s4v a nt:OptionalStatement;
+    rdf:object sub:version;
+    rdf:predicate dcat:version;
+    rdf:subject sub:referent .
+  
+  sub:s5 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:s5a, sub:s5b, sub:s5c, sub:s5d, sub:s5e, sub:s5f, sub:s5g, sub:s5h,
+      sub:s5i, sub:s5j, sub:s5k, sub:s5l, sub:s5m, sub:s5n .
+  
+  sub:s5a rdf:object sub:referent;
+    rdf:predicate fdof:materializes;
+    rdf:subject sub:file .
+  
+  sub:s5b rdf:object sub:accessURL;
+    rdf:predicate dcat:accessURL;
+    rdf:subject sub:file .
+  
+  sub:s5c rdf:object sub:license;
+    rdf:predicate dct:license;
+    rdf:subject sub:file .
+  
+  sub:s5d a nt:OptionalStatement;
+    rdf:object sub:downloadURL;
+    rdf:predicate dcat:downloadURL;
+    rdf:subject sub:file .
+  
+  sub:s5e a nt:OptionalStatement;
+    rdf:object sub:mediaType;
+    rdf:predicate dcat:mediaType;
+    rdf:subject sub:file .
+  
+  sub:s5f a nt:OptionalStatement;
+    rdf:object sub:byteSize;
+    rdf:predicate dcat:byteSize;
+    rdf:subject sub:file .
+  
+  sub:s5g a nt:OptionalStatement;
+    rdf:object sub:issued;
+    rdf:predicate dct:issued;
+    rdf:subject sub:file .
+  
+  sub:s5h a nt:OptionalStatement;
+    rdf:object sub:checksum;
+    rdf:predicate spdx:checksum;
+    rdf:subject sub:file .
+  
+  sub:s5i a nt:OptionalStatement;
+    rdf:object spdx:Checksum;
+    rdf:predicate rdf:type;
+    rdf:subject sub:checksum .
+  
+  sub:s5j a nt:OptionalStatement;
+    rdf:object sub:algorithm;
+    rdf:predicate spdx:algorithm;
+    rdf:subject sub:checksum .
+  
+  sub:s5k a nt:OptionalStatement;
+    rdf:object sub:checksumValue;
+    rdf:predicate spdx:checksumValue;
+    rdf:subject sub:checksum .
+  
+  sub:s5l a nt:OptionalStatement;
+    rdf:object sub:accessRights;
+    rdf:predicate dct:accessRights;
+    rdf:subject sub:file .
+  
+  sub:s5m a nt:OptionalStatement;
+    rdf:object sub:policy;
+    rdf:predicate odrl:hasPolicy;
+    rdf:subject sub:file .
+  
+  sub:s5n a nt:OptionalStatement;
+    rdf:object sub:service;
+    rdf:predicate dcat:accessService;
+    rdf:subject sub:file .
+  
+  sub:s6 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:target;
+    rdf:predicate sub:relation;
+    rdf:subject sub:referent .
+  
+  sub:s7 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:contributor;
+    rdf:predicate dct:contributor;
+    rdf:subject sub:referent .
+  
+  sub:s8 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:sameAs;
+    rdf:predicate owl:sameAs;
+    rdf:subject sub:referent .
+  
+  sub:s9 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:funding;
+    rdf:predicate frapo:isFundedBy;
+    rdf:subject sub:referent .
+  
+  sub:s9a a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:awarder;
+    rdf:predicate frapo:isAwardedBy;
+    rdf:subject sub:referent .
+  
+  sub:s9b a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:grantNumber;
+    rdf:predicate frapo:hasGrantNumber;
+    rdf:subject sub:referent .
+  
+  sub:sameAs a nt:ExternalUriPlaceholder;
+    rdfs:label "another IRI of the same object (strict identity, owl:sameAs)" .
+  
+  sub:service a nt:ExternalUriPlaceholder;
+    rdfs:label "access service (the IRI of the service object, for example the referent of a repository record)" .
+  
+  sub:target a nt:ExternalUriPlaceholder;
+    rdfs:label "target of the qualified reference" .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "Generic assertion template of the np-FDO core specification v0.1, version 0.4: one referent with any number of types (any class IRI) and a label, and optionally a description, creators, a version, qualified references, contributors, further IRIs of the same object (owl:sameAs), funding (frapo:isFundedBy) and, for a grant object, its awarding agent and grant number (FRAPO), and any number of materialisations, each with its licence, access URL and optional download URL, media type, size, issue date, checksum and access statements (status, policy, service; core section 5.4). Types are open: what a type requires is decided by its shape (profile), not by this template. Use with the np-FDO publication-information template v0.2.";
+    rdfs:label "Describing a FAIR Digital Object (np-FDO core v0.1, assertion template v0.4)";
+    nt:hasDefaultProvenance <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:hasStatement sub:s0, sub:s1, sub:s2, sub:s2t, sub:s2u, sub:s3, sub:s4, sub:s4v,
+      sub:s5, sub:s5a, sub:s5b, sub:s5c, sub:s5d, sub:s5e, sub:s5f, sub:s5g, sub:s5h, sub:s5i,
+      sub:s5j, sub:s5k, sub:s5l, sub:s5m, sub:s5n, sub:s6, sub:s7, sub:s8, sub:s9, sub:s9a,
+      sub:s9b;
+    nt:hasTag "np-FDO" .
+  
+  sub:type a nt:ExternalUriPlaceholder;
+    rdfs:label "type of the object (a class IRI from a published vocabulary)" .
+  
+  sub:version a nt:LiteralPlaceholder;
+    rdfs:label "version of the object" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-8888-635X .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-03T14:55:45.019+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0001-8888-635X;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:supersedes <https://w3id.org/np/RAxFweK1L6qbkrTfZL7W4uYTVU48gqIFi9WwkLC198UOM>;
+    rdfs:label "Assertion template: describing a FAIR Digital Object (np-FDO core v0.1, assertion template v0.4)";
+    skos:changeNote "Five optional repeatable statements added outside the group: dct:contributor; owl:sameAs (another IRI of the same object); frapo:isFundedBy (the funding, typically a grant object); frapo:isAwardedBy and frapo:hasGrantNumber (for a grant object; FRAPO gives frapo:Grant as the domain of hasGrantNumber). No other change.";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD3w/IUb755GIzp3ueODYkgELhyq4Clygb5Kspge50xo+n8uC/IvXwi+ukRjEpdfX/JZ09yKUCJ2AMMr/QchrsP1Xhg9Q3fEZ4E12XqFd5jX00Qs0K5XZwjBaV8NdDTJW9I4gpcyh0cry7hSBAWHkXEkqbK+lQvR4UFAKejFq6u/wIDAQAB";
+    npx:hasSignature "eXoQC0zz6fHJ7bNuVgoXHiQ3GFMc3QgPsHfqX22l949OzdHjCR1X+Ighc6uGV9IjTzS0vCpAVIX7AGs4e3as2m/1/V1h45DncDHTuvnByqnR89h74g7Dqy5D9gVn97tkqwNEL6+FqKzSg/XVGlrx7saT4EJ5u2BFJX3v14n1rVQ=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0001-8888-635X .
+}
+
