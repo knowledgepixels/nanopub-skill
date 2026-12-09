@@ -688,7 +688,7 @@ The class is deliberately **not** `npa:AccountState`: that class is the pubkey�
 
 The `/spaces` (HTML) and `/spaces.json` (JSON) routes list every known space ref with its `spaceIri` and `rootNanopub`.
 
-**The `trust` repo.** Mirrors the registry's agent ↔ approved-pubkey mapping. Same pointer idiom with `npa:hasCurrentTrustState`. "Approved" means `npa:trustStatus` ∈ `{npa:loaded, npa:toLoad}` — **not** "anything that isn't skipped"; `npa:skipped` means *explicitly rejected* by the trust calculation, and there are several transient statuses in between.
+**The `trust` repo.** Mirrors the registry's agent ↔ approved-pubkey mapping. Same pointer idiom with `npa:hasCurrentTrustState`. "Approved" means `npa:trustStatus` ∈ `{npa:loaded, npa:capped, npa:toLoad}` — **not** "anything that isn't skipped". `npa:capped` (approved since nanopub-query 1.30.2) is an account a quota-enforcing registry has stopped loading more nanopubs from; it is still approved, so a query that matches only `loaded` and `toLoad` drops it. `npa:toLoad` comes only from registries older than nanopub-registry#119; `npa:skipped` means *explicitly rejected* by the trust calculation, and there are several transient statuses in between.
 
 ```sparql
 PREFIX npa: <http://purl.org/nanopub/admin/>
