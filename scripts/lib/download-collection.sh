@@ -21,21 +21,25 @@ REPO_PREFIX="https://w3id.org/np/l/nanopub-query-1.1/repo"
 # invalidated or retracted by another nanopub, according to the full Nanopub Query
 # repository. Anything else is still live and must stay in the mirror.
 obsolete_nanopubs() {
-  local IDS VALUES QUERY
+  local IDS BATCH VALUES QUERY
   IDS=$(cat)
   [ -n "$IDS" ] || return 0
-  # Both URI forms: old nanopubs live under http://purl.org/np/, and that is the IRI a
-  # nanopub superseding one of them names.
-  VALUES=$(printf '%s\n' "$IDS" | sed 's|.*|<https://w3id.org/np/&> <http://purl.org/np/&>|' | tr '\n' ' ')
-  QUERY="prefix npx: <http://purl.org/nanopub/x/>
+  # Ask in batches of 20: the query goes in the URL, and w3id.org's redirector answers
+  # 414 to URLs over about 8 KB (51 IDs in one query did, 2026-12-09).
+  while IFS= read -r BATCH; do
+    # Both URI forms: old nanopubs live under http://purl.org/np/, and that is the IRI a
+    # nanopub superseding one of them names.
+    VALUES=$(printf '%s\n' $BATCH | sed 's|.*|<https://w3id.org/np/&> <http://purl.org/np/&>|' | tr '\n' ' ')
+    QUERY="prefix npx: <http://purl.org/nanopub/x/>
 select distinct ?old where {
   values ?old { $VALUES }
   graph ?g { ?new ?p ?old }
   filter(?p in (npx:supersedes, npx:invalidates, npx:retracts))
 }"
-  # tr -d '\r': the CSV comes back with CRLF line endings.
-  curl -sfSL -G "$REPO_PREFIX/full" --data-urlencode "query=$QUERY" -H "Accept: text/csv" \
-    | tail -n +2 | tr -d '\r' | sed 's|.*/||'
+    # tr -d '\r': the CSV comes back with CRLF line endings.
+    curl -sfSL -G "$REPO_PREFIX/full" --data-urlencode "query=$QUERY" -H "Accept: text/csv" \
+      | tail -n +2 | tr -d '\r' | sed 's|.*/||'
+  done < <(printf '%s\n' "$IDS" | xargs -n 20)
 }
 
 download_collection() {
