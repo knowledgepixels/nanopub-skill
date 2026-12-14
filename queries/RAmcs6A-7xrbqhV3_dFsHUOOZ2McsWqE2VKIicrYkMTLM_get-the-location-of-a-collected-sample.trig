@@ -1,0 +1,115 @@
+@prefix this: <https://w3id.org/np/RAmcs6A-7xrbqhV3_dFsHUOOZ2McsWqE2VKIicrYkMTLM> .
+@prefix sub: <https://w3id.org/np/RAmcs6A-7xrbqhV3_dFsHUOOZ2McsWqE2VKIicrYkMTLM/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-sample-location a grlc:grlc-query;
+    dct:description "Given a sample (?_record_iri, target field 'record') introduced by a current sample collection record (type Sample of the Biodiversity Ontology) that gives coordinates for its sampling location, this query returns that location in the columns of a map view: the sample (feature), named by the label of its nanopublication; its latitude and longitude in decimal degrees, read from the ISO 6709 string the record gives; and a description with the ecosystem, the sample material, the day of collection, the altitude where given, and the coordinates. Nothing is returned for a record without coordinates or one that is not a sample. Labels of terms are the ones looked up when the nanopublication was made.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the location of a collected sample";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select ?feature ?feature_label ?feature_desc ?lat ?lon ?np ?np_label
+where {
+  {
+    select ?np ?coords (min(?nplabel) as ?np_label)
+           (group_concat(distinct ?ecotext; separator=\", \") as ?ecosystems)
+           (group_concat(distinct ?mattext; separator=\", \") as ?materials) (min(str(?time)) as ?when)
+    where {
+      graph npa:graph {
+        ?np npx:introduces ?_record_iri ;
+          npa:hasValidSignatureForPublicKeyHash ?key ;
+          np:hasAssertion ?a ;
+          np:hasPublicationInfo ?i .
+        filter not exists { ?inv npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash ?key . }
+        optional { ?np rdfs:label ?nplabel . }
+      }
+      graph ?a {
+        ?_record_iri a bo:Sample ;
+          bo:hasSamplingLocation ?loc .
+        ?loc biodiv:hasLocationCoordinates ?coords .
+      }
+      optional {
+        graph ?a { ?loc bo:hasEcosystem ?eco . }
+        optional { graph ?i { ?eco nt:hasLabelFromApi ?ecoapi . } }
+        bind(coalesce(?ecoapi, replace(str(?eco), \"^.*[/#]\", \"\")) as ?ecofull)
+        bind(if(contains(?ecofull, \" - \"), strbefore(?ecofull, \" - \"), ?ecofull) as ?ecotext)
+      }
+      optional {
+        graph ?a { ?_record_iri bo:hasSampleMaterial ?m . ?m a ?mat . }
+        optional { graph ?i { ?mat nt:hasLabelFromApi ?matapi . } }
+        bind(coalesce(?matapi, replace(str(?mat), \"^.*[/#]\", \"\")) as ?matfull)
+        bind(if(contains(?matfull, \" - \"), strbefore(?matfull, \" - \"), ?matfull) as ?mattext)
+      }
+      optional { graph ?a { ?_record_iri biolink:timepoint ?time . } }
+    }
+    group by ?np ?coords
+  }
+  bind(?_record_iri as ?feature)
+  bind(str(?coords) as ?c)
+  bind(regex(?c, \"^[+-][0-9]+([.][0-9]+)?[+-][0-9]+([.][0-9]+)?\") as ?ok)
+  bind(if(?ok, replace(?c, \"^([+-][0-9.]+)([+-][0-9.]+).*$\", \"$1\"), \"\") as ?lat)
+  bind(if(?ok, replace(?c, \"^([+-][0-9.]+)([+-][0-9.]+).*$\", \"$2\"), \"\") as ?lon)
+  bind(if(?ok, replace(?c, \"^[+-][0-9.]+[+-][0-9.]+([+-][0-9.]+)?/?$\", \"$1\"), \"\") as ?alt)
+  bind(coalesce(?np_label, replace(str(?feature), \"^.*/np/\", \"\")) as ?feature_label)
+  bind(concat(
+    if(?ecosystems != \"\", concat(\"Ecosystem: \", ?ecosystems, \"\\n\"), \"\"),
+    if(?materials != \"\", concat(\"Material: \", ?materials, \"\\n\"), \"\"),
+    if(bound(?when), concat(\"Collected: \", substr(?when, 1, 10), \"\\n\"), \"\"),
+    if(?alt != \"\", concat(\"Altitude: \", replace(?alt, \"^[+]\", \"\"), \" m\\n\"), \"\"),
+    \"Coordinates: \", replace(?lat, \"^[+]\", \"\"), \", \", replace(?lon, \"^[+]\", \"\")
+  ) as ?feature_desc)
+}
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T16:40:38.084+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-sample-location;
+    rdfs:label "Get the location of a collected sample";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "ZgDTy6K5tTM2BGI7y9Gcq1OjyYpV/RsPGwCVknsMPfMQZqIDGM4StRy0Z++LvST/ygG1N4U4ytBwtp2a6wXwg3NjBs49cTm7Kiwj2gR2sG0BDGhOcC7wvdg6t7Fepf91PLs1jeLh7ESj84PCOhAQJcDQgwi7yaqXUERXhdAOLfg=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

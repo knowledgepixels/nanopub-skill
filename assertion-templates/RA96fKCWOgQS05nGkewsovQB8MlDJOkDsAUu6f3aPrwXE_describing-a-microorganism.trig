@@ -1,0 +1,267 @@
+@prefix this: <https://w3id.org/np/RA96fKCWOgQS05nGkewsovQB8MlDJOkDsAUu6f3aPrwXE> .
+@prefix sub: <https://w3id.org/np/RA96fKCWOgQS05nGkewsovQB8MlDJOkDsAUu6f3aPrwXE/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  <http://purl.obolibrary.org/obo/RO_0000087> rdfs:label "has ecological role" .
+  
+  <http://purl.obolibrary.org/obo/RO_0002200> rdfs:label "has phenotype" .
+  
+  <http://purl.obolibrary.org/obo/RO_0002556> rdfs:label "is pathogen of" .
+  
+  <http://purl.org/spar/cito/isDescribedBy> rdfs:label "is medium described by" .
+  
+  <http://rs.tdwg.org/dwc/iri/identifiedBy> rdfs:label "is taxonomically assigned by" .
+  
+  <http://rs.tdwg.org/dwc/iri/inCollection> rdfs:label "is deposited in collection" .
+  
+  <http://softeng.polito.it/rsctx#hasTemperature> rdfs:label "has temperature in °C" .
+  
+  rdf:type rdfs:label "is an instance of" .
+  
+  rdfs:comment rdfs:label "has the free-text comment" .
+  
+  rdfs:label rdfs:label "is labeled with strain identifier" .
+  
+  prov:wasAttributedTo rdfs:label "is isolated by" .
+  
+  <https://schema.org/about> rdfs:label "was isolated from" .
+  
+  <https://schema.org/contactPoint> rdfs:label "has contact person" .
+  
+  <https://w3id.org/biolink/vocab/object> rdfs:label "has known nucleotide sequence" .
+  
+  <https://w3id.org/def/nyon#hasEvidence> rdfs:label "is taxonomically assigned with evidence" .
+  
+  <https://w3id.org/kpxl/biodiv/terms/hasTaxonName> rdfs:label "belongs to taxon" .
+  
+  sub:collectionLink a nt:UriPlaceholder;
+    rdfs:label "specify the collection or strain entry URL" .
+  
+  sub:comment a nt:LongLiteralPlaceholder;
+    rdfs:label "describe processing history or anything else that was not captured by the existing fields." .
+  
+  sub:contactPerson a nt:UriPlaceholder;
+    rdfs:label "enter ORCID of responsible person (usually PI)";
+    nt:hasPrefix "https://orcid.org/";
+    nt:hasPrefixLabel "ORCID";
+    nt:hasRegex "\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d[0-9X]" .
+  
+  sub:cultivationCondition a nt:LocalResource;
+    rdfs:label "a cultivation condition" .
+  
+  sub:ecoRole a nt:GuidedChoicePlaceholder;
+    rdfs:label "enter the ecological role";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=ecocore&q=" .
+  
+  sub:gr0-st0 rdf:object <https://w3id.org/spaces/biodiversity/r/ontology/Microorganism>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st1 rdf:object sub:taxonName;
+    rdf:predicate <https://w3id.org/kpxl/biodiv/terms/hasTaxonName>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st2 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:strainID;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st3 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:collectionLink;
+    rdf:predicate <http://rs.tdwg.org/dwc/iri/inCollection>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st4 rdf:object sub:isolator;
+    rdf:predicate prov:wasAttributedTo;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st5 rdf:object sub:typer;
+    rdf:predicate <http://rs.tdwg.org/dwc/iri/identifiedBy>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st6 a nt:RepeatableStatement;
+    rdf:object sub:typingEvidence;
+    rdf:predicate <https://w3id.org/def/nyon#hasEvidence>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st7 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:nucleotideSequence;
+    rdf:predicate <https://w3id.org/biolink/vocab/object>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st8 a nt:OptionalStatement;
+    rdf:object sub:contactPerson;
+    rdf:predicate <https://schema.org/contactPoint>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr0-st9 a nt:OptionalStatement;
+    rdf:object sub:sampleNanopub;
+    rdf:predicate <https://schema.org/about>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr1 a nt:GroupedStatement, nt:OptionalStatement, nt:RepeatableStatement;
+    nt:hasStatement sub:gr1-st1, sub:gr1-st2, sub:gr1-st3, sub:gr1-st4 .
+  
+  sub:gr1-st1 rdf:object sub:cultivationCondition;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasCultivationCondition>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr1-st2 a nt:OptionalStatement;
+    rdf:object sub:phMeasurement;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasPh>;
+    rdf:subject sub:cultivationCondition .
+  
+  sub:gr1-st3 a nt:OptionalStatement;
+    rdf:object sub:growthTemperature;
+    rdf:predicate <http://softeng.polito.it/rsctx#hasTemperature>;
+    rdf:subject sub:cultivationCondition .
+  
+  sub:gr1-st4 a nt:OptionalStatement;
+    rdf:object sub:mediumKind;
+    rdf:predicate <http://purl.org/spar/cito/isDescribedBy>;
+    rdf:subject sub:cultivationCondition .
+  
+  sub:gr2-st1 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:phenotypeKind;
+    rdf:predicate <http://purl.obolibrary.org/obo/RO_0002200>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr3-st1 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:pathogenHost;
+    rdf:predicate <http://purl.obolibrary.org/obo/RO_0002556>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr4-st1 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:ecoRole;
+    rdf:predicate <http://purl.obolibrary.org/obo/RO_0000087>;
+    rdf:subject sub:microorganism .
+  
+  sub:gr5-st1 a nt:OptionalStatement;
+    rdf:object sub:comment;
+    rdf:predicate rdfs:comment;
+    rdf:subject nt:ASSERTION .
+  
+  sub:growthTemperature a nt:LiteralPlaceholder;
+    rdfs:label "enter growth temperature (e.g. '+23.5 [°C]')";
+    nt:hasDatatype <https://w3id.org/cdt/ucum>;
+    nt:hasRegex "[+-][0-9]+(\\.[0-9]+)? \\[°C\\]" .
+  
+  sub:isolator a nt:UriPlaceholder;
+    rdfs:label "enter ORCID of person who isolated the microorganism";
+    nt:hasPrefix "https://orcid.org/";
+    nt:hasPrefixLabel "ORCID";
+    nt:hasRegex "\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d[0-9X]" .
+  
+  sub:mediumKind a nt:UriPlaceholder;
+    rdfs:label "enter URL/link referring to the growth medium" .
+  
+  sub:microorganism a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this microorganism" .
+  
+  sub:nucleotideSequence a nt:UriPlaceholder;
+    rdfs:label "INSDC/Genbank # (e.g. https://www.ncbi.nlm.nih.gov/nuccore/...)" .
+  
+  sub:pathogenHost a nt:GuidedChoicePlaceholder;
+    rdfs:label "enter taxon from checklistbank.org (or other URI, if not found)";
+    nt:possibleValuesFromApi "https://vodex.petapico.org/nidx/query?rows=100&q=label:" .
+  
+  sub:phMeasurement a nt:LiteralPlaceholder;
+    rdfs:label "enter pH value (e.g. '7.4 [pH]')";
+    nt:hasDatatype <https://w3id.org/cdt/ucum>;
+    nt:hasRegex "[0-9]+(\\.[0-9]+)? \\[pH\\]" .
+  
+  sub:phenotypeKind a nt:GuidedChoicePlaceholder;
+    rdfs:label "specify the phenotype (PATO, OMP, or MICRO ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=micro&q=",
+      "https://www.ebi.ac.uk/ols/api/select?ontology=omp&q=", "https://www.ebi.ac.uk/ols/api/select?ontology=pato&q=" .
+  
+  sub:sampleNanopub a nt:GuidedChoicePlaceholder;
+    rdfs:label "select nanopub declaring sample from which microbe was isolated";
+    nt:possibleValuesFromApi "http://purl.org/nanopub/api/find_signed_things?type=https://w3id.org/spaces/biodiversity/r/ontology/Sample" .
+  
+  sub:strainID a nt:LiteralPlaceholder;
+    rdfs:label "specify the strain identifier used by the collection" .
+  
+  sub:taxonName a nt:GuidedChoicePlaceholder;
+    rdfs:label "enter taxon from checklistbank.org (or other URI, if not found)";
+    nt:possibleValuesFromApi "https://vodex.petapico.org/nidx/query?rows=100&q=label:" .
+  
+  sub:template a nt:AssertionTemplate;
+    dct:description "Allows to describe a microorganism isolated from an environmental or tissue sample.";
+    dct:isVersionOf <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind>;
+    rdfs:label "Describing a microorganism";
+    gen:governedBy <https://w3id.org/spaces/zdouclab>;
+    nt:hasNanopubLabelPattern "Describing a microorganism of taxon ${taxonName}";
+    nt:hasStatement sub:gr0-st0, sub:gr0-st1, sub:gr0-st2, sub:gr0-st3, sub:gr0-st4, sub:gr0-st5,
+      sub:gr0-st6, sub:gr0-st7, sub:gr0-st8, sub:gr0-st9, sub:gr1, sub:gr1-st1, sub:gr1-st2,
+      sub:gr1-st3, sub:gr1-st4, sub:gr2-st1, sub:gr3-st1, sub:gr4-st1, sub:gr5-st1;
+    nt:hasTag "naturalProducts" .
+  
+  sub:typer a nt:UriPlaceholder;
+    rdfs:label "enter ORCID of person who taxonomically assigned the microorganism";
+    nt:hasPrefix "https://orcid.org/";
+    nt:hasPrefixLabel "ORCID";
+    nt:hasRegex "\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d\\d-\\d\\d\\d[0-9X]" .
+  
+  sub:typingEvidence a nt:GuidedChoicePlaceholder;
+    rdfs:label "enter types of evidence (ECO and GENEPIO Ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=eco&q=", "https://www.ebi.ac.uk/ols/api/select?ontology=genepio&q=" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/Microorganism> rdfs:label "Microorganism" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasCultivationCondition> rdfs:label
+      "grows at cultivation condition" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasPh> rdfs:label "has pH value" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-6534-6609 .
+}
+
+sub:pubinfo {
+  orcid:0000-0001-6534-6609 foaf:name "Mitja M. Zdouc" .
+  
+  this: dct:created "2026-12-04T12:37:42.508Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0001-6534-6609;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:template;
+    npx:introduces <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Describing a microorganism";
+    skos:changeNote "Made temp and ph optional values";
+    prov:wasDerivedFrom <https://w3id.org/np/RA5zSBsYJXu0p9TTjlPVjnLMmjePCqrMChN-UYGo7jdUY>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnj9AmTE2Q7RxppglmQDLGezpd8yHXSVP7AqgUhyZ36SjaTCdhOlYhCIapxtat5RBYFjIQ5OreKs7GRf29kXtKqAsBR4skDZ10RviKdb52YvZEC+r1CsqOOuMCpG8fQhIWiD53PonxeeyjL9RXWFh1n4lGQ+Bo8qhIQQKgjEHnpwOgb+rLSg1V/K0j6DDW21ScOC1w1FGn+rgf2U3f0jnr9/EL8wV6uhUsRmVyPQF5YqoYsu1e10cxoXO3A63BZFg6GYeUWBenxlSo/8ZIM0Q/mk3Rt6W46aj9srX9o6KyQotN1Hux6QkgtG6usCaQEHr0g37Ip6NMPScT/rTfu3fZwIDAQAB";
+    npx:hasSignature "fHCBpe6z6QKZPm+A1YqYcJwGcTb/yJfTgxNk+6d1JNdlsOny6865r0+wLxkkTZ41QbNh+Lpd8Zw9GHK7bcYeQT7lWzzEBodrcFHgA75G7oO10URilTZouJ1mDur24Liu4wEY/GhX9uGSYXksu5e+ls7RwvnFPWn1DliPe3bDNVRbnt6pqto0UbmyBapmUwwEuhlkq9os8w7Mw7ygvNR5whttQ+I8nZr6brxZmo8ImMJT36c215I0JM8jo8A56PCBd/UFskpgpmFHQP2bqSD06ziG9i51msu0kpI5//8qek+tf8H6Y0ZiXDainu3Beft9mbna9jjbNeIXm1ta6p2XDw==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0001-6534-6609 .
+  
+  <https://w3id.org/spaces/zdouclab> nt:hasLabelFromApi "ZdoucLab - Describes the activities of the ZdoucLab group at the University of Vienna." .
+}
+

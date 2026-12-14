@@ -1,0 +1,70 @@
+@prefix this: <https://w3id.org/np/RAOpIg5DtgZgq6umTRWKyEpvOBbtSaZHm1r8GscwJIh_A> .
+@prefix sub: <https://w3id.org/np/RAOpIg5DtgZgq6umTRWKyEpvOBbtSaZHm1r8GscwJIh_A/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-liddi-events a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Returns the adverse events of the Linked Drug-Drug Interactions (LIDDI) dataset, as signed by the LIDDI Bot, with their mappings to MeSH and UMLS.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the adverse events of the LIDDI dataset";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/type/c8534d808f2834fdd040547ca8500b77a54326a9b0b8596d23a8c699da190da3>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix ddiv: <http://liddi.stanford.edu/LIDDI_vocabulary:>
+
+select ?event ?event_label ?identifier ?mesh ?mesh_label ?umls ?umls_label ?np (\"^\" as ?np_label) where {
+  graph npa:graph {
+    ?np npa:hasValidSignatureForPublicKeyHash \"6bf98abdb3388d606badd560f1e627198b50876674c32912dd32563dc3584761\" .
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash \"6bf98abdb3388d606badd560f1e627198b50876674c32912dd32563dc3584761\" . }
+    ?np np:hasAssertion ?a ; npx:introduces ?event .
+  }
+  graph ?a { ?event a ddiv:event ; dct:title ?event_label . }
+  optional { graph ?a { ?event dct:identifier ?identifier . } }
+  optional { graph ?a { ?event ddiv:mapstomesh ?mesh . } }
+  optional { graph ?a { ?event ddiv:mapstoumls ?umls . } }
+  bind(strafter(str(?mesh), \"mesh:\") as ?mesh_label)
+  bind(strafter(str(?umls), \"umls:\") as ?umls_label)
+}
+order by lcase(str(?event_label))""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-10T08:35:31.189+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-liddi-events;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "Mfm47N+RsSgyvA2ORJIxz/IRuRtoGXji4lie2wYH5rsvsbwnehHZXMhXz0VjGZ4aFpPRoUaXjbz0NVro3kwFEBkFxpLoBFDlmF4XHuzGIXGAcdW8IV/va9rpCChSceyxzgKSRS+DC97B3eUwtjCbU27J/KKfNey23zv7SNFEoOk=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

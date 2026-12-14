@@ -1,0 +1,139 @@
+@prefix this: <https://w3id.org/np/RAPUWBIIp1qarvAMgodKJpxmlZGN3J_LQi0FKI4oI2_io> .
+@prefix sub: <https://w3id.org/np/RAPUWBIIp1qarvAMgodKJpxmlZGN3J_LQi0FKI4oI2_io/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-natural-product-or-taxon-info a grlc:grlc-query;
+    dct:description "Given a compound or a taxon (?_about_iri, target field 'about') that current dereplication records of natural products (type obo:CHEBI_26619) name as their compound or taxon, or that a current strain record names as its taxon, this query returns a property/value card: its name and, for a ChEBI or Wikidata term, its definition, both as looked up when those nanopublications were made; whether it is used as a natural product or as a taxon; the structure drawing, as an image served by PubChem for each PubChem entry the records give for the compound, or else by ChEBI for a ChEBI term; and links to its own page at ChEBI, Wikidata, ChecklistBank or NCBI Taxonomy and to those PubChem entries. Two further columns feed the buttons of a view and are the same in every row: add_taxon_label holds the given IRI if it is used as a taxon and add_compound_label holds it if it is used as a natural product, each empty otherwise. Nothing is returned for an IRI that no such record names.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get name, kind, structure and links of a natural product or taxon";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix nyon: <https://w3id.org/def/nyon#>
+prefix dwciri: <http://rs.tdwg.org/dwc/iri/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select ?Property_noheader ?Property_label
+       (group_concat(replace(replace(?val, \"\\\\\\\\\", \"\\\\\\\\\\\\\\\\\"), \"[\\r\\n]+\", \"\\\\\\\\n\"); separator=\"\\n\") as ?Value_multi_val_noheader)
+       (max(if(?kind = \"taxon\", str(?_about_iri), \"\")) as ?add_taxon_label)
+       (max(if(?kind = \"natural product\", str(?_about_iri), \"\")) as ?add_compound_label)
+where {
+  {
+    select distinct ?ord ?Property_noheader ?Property_label ?val ?kind where {
+        {
+          graph npa:graph {
+            ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+              npa:hasValidSignatureForPublicKeyHash ?dkey ;
+              np:hasAssertion ?da ;
+              np:hasPublicationInfo ?di ;
+              dct:created ?dcreated .
+            filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+            filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+          }
+          graph ?da {
+            ?molecule a obo:CHEBI_26619 ;
+              rdfs:label ?mol ;
+              obo:RO_0001000|obo:RO_0003001 ?src .
+          }
+          filter(isIRI(?mol))
+          optional { graph ?da { ?src biodiv:hasTaxonName ?dtaxon . } }
+          filter(?mol = ?_about_iri || coalesce(?dtaxon = ?_about_iri, false))
+          bind(if(?mol = ?_about_iri, \"natural product\", \"taxon\") as ?kind)
+          bind(?di as ?ri)
+          bind(?da as ?ra)
+        } union {
+          graph ?ra { ?strain biodiv:hasTaxonName ?_about_iri . }
+          graph npa:graph {
+            ?snp np:hasAssertion ?ra ;
+              npx:introduces ?strain ;
+              npa:hasValidSignatureForPublicKeyHash ?skey ;
+              np:hasPublicationInfo ?ri .
+            filter not exists { ?sinv npx:invalidates ?snp ; npa:hasValidSignatureForPublicKeyHash ?skey . }
+          }
+          bind(\"taxon\" as ?kind)
+        }
+        optional { graph ?ri { ?_about_iri nt:hasLabelFromApi ?api . } }
+        optional { graph ?ra { ?m2 rdfs:label ?_about_iri ; owl:sameAs ?same . } }
+        values (?ord ?Property_noheader ?Property_label) {
+          (1 rdfs:label \"Name:\") (2 rdf:type \"Kind:\") (3 skos:definition \"Definition:\")
+          (4 rdfs:seeAlso \"See also:\") (5 rdfs:seeAlso \"See also:\") (6 schema:image \"Structure:\") (7 schema:image \"Structure:\")
+        }
+        bind(coalesce(?api, \"\") as ?text)
+        bind(if(contains(?text, \" - \"), strbefore(?text, \" - \"), ?text) as ?name)
+        bind(replace(strafter(?text, \" - \"), \"<[^>]*>\", \"\") as ?definition)
+        bind(if(?ord = 4, str(?_about_iri), if(bound(?same), str(?same), \"\")) as ?url)
+        bind(if(contains(?url, \"CHEBI_\"), concat(\"ChEBI:\", strafter(?url, \"CHEBI_\")),
+             if(contains(?url, \"wikidata.org\"), concat(\"Wikidata \", replace(?url, \"^.*/\", \"\")),
+             if(contains(?url, \"pubchem\"), concat(\"PubChem \", replace(?url, \"^.*/\", \"\")),
+             if(contains(?url, \"checklistbank.org\"), \"ChecklistBank\",
+             if(contains(?url, \"NCBITaxon_\"), concat(\"NCBITaxon:\", strafter(?url, \"NCBITaxon_\")), ?url))))) as ?linkText)
+        bind(if(?url = \"\", \"\", concat('<span><a href=\"', replace(?url, \"&\", \"&amp;\"), '\">', replace(?linkText, \"&\", \"&amp;\"), '</a></span>')) as ?link)
+        bind(if(regex(?url, \"^https://pubchem\\\\.ncbi\\\\.nlm\\\\.nih\\\\.gov/compound/[0-9]+$\"),
+             concat('<span><img src=\"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/', replace(?url, \"^.*/\", \"\"), '/PNG\"></span>'), \"\") as ?image)
+        bind(if(?ord = 7 && contains(str(?_about_iri), \"/obo/CHEBI_\")
+               && not exists { graph ?pa { ?pm rdfs:label ?_about_iri ; owl:sameAs ?pc . } filter(strstarts(str(?pc), \"https://pubchem.ncbi.nlm.nih.gov/compound/\")) },
+             concat('<span><img src=\"https://www.ebi.ac.uk/chebi/backend/api/public/compound/', strafter(str(?_about_iri), \"CHEBI_\"), '/structure/?width=300&amp;height=300\"></span>'), \"\") as ?chebiImage)
+        bind(if(?ord = 1, ?name, if(?ord = 2, ?kind, if(?ord = 3, ?definition, if(?ord = 6, ?image, if(?ord = 7, ?chebiImage, ?link))))) as ?val)
+        filter(bound(?val) && ?val != \"\")
+    }
+  }
+}
+group by ?Property_noheader ?Property_label
+order by (min(if(?ord >= 6, 3.5, ?ord)))
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T13:55:33.005+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-natural-product-or-taxon-info;
+    npx:supersedes <https://w3id.org/np/RAtkJpCkMhZOTOI_16NQHM8kkuKBya84LzqLNAuOzieRk>;
+    rdfs:label "Get name, kind, structure and links of a natural product or taxon";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "RUFRPU1Vj7j5B4sWCpT4qh9QfmVwuddlohnQhwBl0xGJoHODKh8nv3JOhNDXU1WAKHZ5XFY4cDTwln5egjlcX7xLTQBnAnPJE4lwFCfAgEEC7twX60ZQDJlTQ08UghPv9POPQbXQTC7tIssSaSGARe/ykYYqas8r9YDylzFoLdo=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

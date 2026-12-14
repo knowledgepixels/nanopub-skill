@@ -1,0 +1,665 @@
+@prefix this: <https://w3id.org/np/RA6f_2NWgXJFBdfSPssyb8dX7sR61dVpUl26yqrhMnDuY> .
+@prefix sub: <https://w3id.org/np/RA6f_2NWgXJFBdfSPssyb8dX7sR61dVpUl26yqrhMnDuY/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-natural-product-source-network-around a grlc:grlc-query;
+    dct:description "Given a compound, a taxon, or a sample, strain or extract record (?_about_iri, target field 'about'), this query returns one row per edge of the network around it, for a network view: the current dereplication records of natural products (type obo:CHEBI_26619) connected to it - those of the compound, found in the taxon, deriving from the record directly or up to two steps up the chain of records, or deriving from a strain of the taxon - with the taxon each was found in, the record it derives from, the records those were obtained from and the taxa of the strains among them; and, whether or not a natural product is recorded for them, the strains of the taxon, the records the given record was obtained from (two steps) and the records obtained from it (two steps), with their taxa. Records are named by the resource their nanopublication introduces and shown only if a current nanopublication introduces them. Node kinds: natural product, taxon, sample, microorganism strain, extract.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the network of natural products and sources around a compound, taxon or source record";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix nyon: <https://w3id.org/def/nyon#>
+prefix dwciri: <http://rs.tdwg.org/dwc/iri/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select distinct ?source ?source_label ?source_desc ?source_type ?source_type_label
+       ?edge_type ?edge_label
+       ?target ?target_label ?target_desc ?target_type ?target_type_label
+       ?np ('^' as ?np_label)
+where {
+  {
+    select distinct ?source ?sk ?sl ?st ?sid ?target ?tk ?tl ?tt ?tid ?edge_type ?edge_label ?np where {
+  {
+    {
+      select distinct ?dnp where {
+        {
+        graph ?da { ?dm rdfs:label ?_about_iri . }
+        } union {
+        graph ?da { ?ds biodiv:hasTaxonName ?_about_iri . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        } union {
+        graph npa:graph { ?dr3 npx:introduces? ?_about_iri . }
+        graph ?da { ?ds sio:SIO_000628|schema:about ?dr3 . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        } union {
+        graph npa:graph { ?dr3 npx:introduces? ?_about_iri . }
+        graph ?db2 { ?dx2 sio:SIO_000628 ?dr3 . }
+        graph npa:graph { ?dn2 np:hasAssertion ?db2 ; npx:introduces ?dx2 . ?dr2 npx:introduces? ?dx2 . }
+        graph ?da { ?ds sio:SIO_000628|schema:about ?dr2 . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        } union {
+        graph npa:graph { ?dr3 npx:introduces? ?_about_iri . }
+        graph ?db2 { ?dx2 sio:SIO_000628 ?dr3 . }
+        graph npa:graph { ?dn2 np:hasAssertion ?db2 ; npx:introduces ?dx2 . ?dr2 npx:introduces? ?dx2 . }
+        graph ?db1 { ?dx1 sio:SIO_000628 ?dr2 . }
+        graph npa:graph { ?dn1 np:hasAssertion ?db1 ; npx:introduces ?dx1 . ?dr1 npx:introduces? ?dx1 . }
+        graph ?da { ?ds sio:SIO_000628|schema:about ?dr1 . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        } union {
+        graph ?db2 { ?dx2 biodiv:hasTaxonName ?_about_iri . }
+        graph npa:graph { ?dn2 np:hasAssertion ?db2 ; npx:introduces ?dx2 . ?dr2 npx:introduces? ?dx2 . }
+        graph ?da { ?ds sio:SIO_000628|schema:about ?dr2 . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        } union {
+        graph ?db2 { ?dx2 biodiv:hasTaxonName ?_about_iri . }
+        graph npa:graph { ?dn2 np:hasAssertion ?db2 ; npx:introduces ?dx2 . ?dr2 npx:introduces? ?dx2 . }
+        graph ?db1 { ?dx1 sio:SIO_000628 ?dr2 . }
+        graph npa:graph { ?dn1 np:hasAssertion ?db1 ; npx:introduces ?dx1 . ?dr1 npx:introduces? ?dx1 . }
+        graph ?da { ?ds sio:SIO_000628|schema:about ?dr1 . ?dm obo:RO_0001000|obo:RO_0003001 ?ds . }
+        }
+        graph npa:graph { ?dnp np:hasAssertion ?da ; npx:hasNanopubType obo:CHEBI_26619 . }
+      }
+    }
+    {
+    # A connected natural product and the taxon it was found in.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src biodiv:hasTaxonName ?target . }
+    optional { graph ?di { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"found in\" as ?edge_label)
+    optional { graph ?di { ?mol nt:hasLabelFromApi ?molApi . } }
+    bind(?mol as ?source) bind(\"mol\" as ?sk) bind(?molApi as ?sl)
+    bind(?dnp as ?np)
+    } union {
+    # ... and the record of the sample, extract or strain it derives from.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    optional { graph ?di { ?mol nt:hasLabelFromApi ?molApi . } }
+    bind(?mol as ?source) bind(\"mol\" as ?sk) bind(?molApi as ?sl)
+    bind(?rec1 as ?target) bind(\"rec\" as ?tk) bind(?l1 as ?tl) bind(?t1 as ?tt) bind(?id1 as ?tid)
+    bind(obo:RO_0001000 as ?edge_type)
+    bind(\"derives from\" as ?edge_label)
+    bind(?dnp as ?np)
+    } union {
+    # ... that record and the record it was obtained from.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?rec2 as ?target) bind(\"rec\" as ?tk) bind(?l2 as ?tl) bind(?t2 as ?tt) bind(?id2 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np1 as ?np)
+    } union {
+    # ... one step further up.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    graph ?a2 { ?rec2 sio:SIO_000628 ?ref3 . }
+    graph npa:graph {
+      ?ref3 npx:introduces? ?rec3 .
+      ?np3 npx:introduces ?rec3 ;
+        npa:hasValidSignatureForPublicKeyHash ?key3 ;
+        np:hasAssertion ?a3 ;
+        np:hasPublicationInfo ?i3 ;
+        rdfs:label ?l3 .
+      filter not exists { ?inv3 npx:invalidates ?np3 ; npa:hasValidSignatureForPublicKeyHash ?key3 . }
+    }
+    optional { graph ?a3 { ?rec3 a ?t3 . } }
+    optional { graph ?a3 { ?rec3 rdfs:label ?id3 . } }
+    bind(?rec2 as ?source) bind(\"rec\" as ?sk) bind(?l2 as ?sl) bind(?t2 as ?st) bind(?id2 as ?sid)
+    bind(?rec3 as ?target) bind(\"rec\" as ?tk) bind(?l3 as ?tl) bind(?t3 as ?tt) bind(?id3 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np2 as ?np)
+    } union {
+    # ... the taxon of a strain it derives from directly.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?target . }
+    optional { graph ?i1 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?np1 as ?np)
+    } union {
+    # ... the taxon of a strain one step up.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di ;
+        dct:created ?dcreated .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    graph ?a2 { ?rec2 biodiv:hasTaxonName ?target . }
+    optional { graph ?i2 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?rec2 as ?source) bind(\"rec\" as ?sk) bind(?l2 as ?sl) bind(?t2 as ?st) bind(?id2 as ?sid)
+    bind(?np2 as ?np)
+    }
+  } union {
+    # The page's record and its taxon.
+    graph npa:graph {
+      ?np0 npx:introduces ?_about_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?key0 ;
+        np:hasAssertion ?a0 ;
+        np:hasPublicationInfo ?i0 ;
+        rdfs:label ?l0 .
+      filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+    }
+    optional { graph ?a0 { ?_about_iri a ?t0 . } }
+    optional { graph ?a0 { ?_about_iri rdfs:label ?id0 . } }
+    graph ?a0 { ?_about_iri biodiv:hasTaxonName ?target . }
+    optional { graph ?i0 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?_about_iri as ?source) bind(\"rec\" as ?sk) bind(?l0 as ?sl) bind(?t0 as ?st) bind(?id0 as ?sid)
+    bind(?np0 as ?np)
+  } union {
+    # The page's record and the record it was obtained from.
+    graph npa:graph {
+      ?np0 npx:introduces ?_about_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?key0 ;
+        np:hasAssertion ?a0 ;
+        np:hasPublicationInfo ?i0 ;
+        rdfs:label ?l0 .
+      filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+    }
+    optional { graph ?a0 { ?_about_iri a ?t0 . } }
+    optional { graph ?a0 { ?_about_iri rdfs:label ?id0 . } }
+    graph ?a0 { ?_about_iri sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    bind(?_about_iri as ?source) bind(\"rec\" as ?sk) bind(?l0 as ?sl) bind(?t0 as ?st) bind(?id0 as ?sid)
+    bind(?rec1 as ?target) bind(\"rec\" as ?tk) bind(?l1 as ?tl) bind(?t1 as ?tt) bind(?id1 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np0 as ?np)
+  } union {
+    # ... one step further up.
+    graph npa:graph {
+      ?np0 npx:introduces ?_about_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?key0 ;
+        np:hasAssertion ?a0 ;
+        np:hasPublicationInfo ?i0 ;
+        rdfs:label ?l0 .
+      filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+    }
+    optional { graph ?a0 { ?_about_iri a ?t0 . } }
+    optional { graph ?a0 { ?_about_iri rdfs:label ?id0 . } }
+    graph ?a0 { ?_about_iri sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?rec2 as ?target) bind(\"rec\" as ?tk) bind(?l2 as ?tl) bind(?t2 as ?tt) bind(?id2 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np1 as ?np)
+  } union {
+    # ... and the taxon of the record it was obtained from.
+    graph npa:graph {
+      ?np0 npx:introduces ?_about_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?key0 ;
+        np:hasAssertion ?a0 ;
+        np:hasPublicationInfo ?i0 ;
+        rdfs:label ?l0 .
+      filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+    }
+    optional { graph ?a0 { ?_about_iri a ?t0 . } }
+    optional { graph ?a0 { ?_about_iri rdfs:label ?id0 . } }
+    graph ?a0 { ?_about_iri sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?target . }
+    optional { graph ?i1 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?np1 as ?np)
+  } union {
+    # Records obtained from the page's record.
+    graph npa:graph {
+      ?np0 npx:introduces ?_about_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?key0 ;
+        np:hasAssertion ?a0 ;
+        np:hasPublicationInfo ?i0 ;
+        rdfs:label ?l0 .
+      filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+    }
+    optional { graph ?a0 { ?_about_iri a ?t0 . } }
+    optional { graph ?a0 { ?_about_iri rdfs:label ?id0 . } }
+    graph npa:graph { ?ref1 npx:introduces? ?_about_iri . }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?_about_iri as ?target) bind(\"rec\" as ?tk) bind(?l0 as ?tl) bind(?t0 as ?tt) bind(?id0 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np1 as ?np)
+  } union {
+    # ... their taxon.
+    graph npa:graph { ?ref1 npx:introduces? ?_about_iri . }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?target . }
+    optional { graph ?i1 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?np1 as ?np)
+  } union {
+    # ... and the records obtained from those.
+    graph npa:graph { ?ref1 npx:introduces? ?_about_iri . }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref1 . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph npa:graph { ?ref2 npx:introduces? ?rec1 . }
+    graph ?a2 { ?rec2 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?np2 np:hasAssertion ?a2 ;
+        npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    bind(?rec2 as ?source) bind(\"rec\" as ?sk) bind(?l2 as ?sl) bind(?t2 as ?st) bind(?id2 as ?sid)
+    bind(?rec1 as ?target) bind(\"rec\" as ?tk) bind(?l1 as ?tl) bind(?t1 as ?tt) bind(?id1 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np2 as ?np)
+  } union {
+    # The strains recorded for the page's taxon.
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?_about_iri . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?_about_iri . }
+    optional { graph ?i1 { ?_about_iri nt:hasLabelFromApi ?taxonLabel . } }
+    bind(?_about_iri as ?target)
+    bind(\"taxon\" as ?tk) bind(?taxonLabel as ?tl)
+    bind(biodiv:hasTaxonName as ?edge_type) bind(\"is of taxon\" as ?edge_label)
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?np1 as ?np)
+  } union {
+    # ... the records they were obtained from.
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?_about_iri . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    bind(?rec1 as ?source) bind(\"rec\" as ?sk) bind(?l1 as ?sl) bind(?t1 as ?st) bind(?id1 as ?sid)
+    bind(?rec2 as ?target) bind(\"rec\" as ?tk) bind(?l2 as ?tl) bind(?t2 as ?tt) bind(?id2 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np1 as ?np)
+  } union {
+    # ... and the records obtained from them.
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?_about_iri . }
+    graph npa:graph {
+      ?np1 np:hasAssertion ?a1 ;
+        npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?a1 { ?rec1 rdfs:label ?id1 . } }
+    graph npa:graph { ?ref2 npx:introduces? ?rec1 . }
+    graph ?a2 { ?rec2 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?np2 np:hasAssertion ?a2 ;
+        npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    optional { graph ?a2 { ?rec2 rdfs:label ?id2 . } }
+    bind(?rec2 as ?source) bind(\"rec\" as ?sk) bind(?l2 as ?sl) bind(?t2 as ?st) bind(?id2 as ?sid)
+    bind(?rec1 as ?target) bind(\"rec\" as ?tk) bind(?l1 as ?tl) bind(?t1 as ?tt) bind(?id1 as ?tid)
+    bind(sio:SIO_000628 as ?edge_type) bind(\"obtained from\" as ?edge_label)
+    bind(?np2 as ?np)
+  }
+    }
+  }
+  bind(coalesce(?sl, \"\") as ?stext)
+  bind(replace(replace(replace(replace(?stext,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?scap)
+  bind(if(?sk = \"mol\", if(contains(?stext, \" - \"), strbefore(?stext, \" - \"), ?stext),
+       if(?sk = \"taxon\", ?sl, coalesce(if(strstarts(?scap, \"strain of \"), concat(\"strain \", str(?sid)), ?nothing), ?scap))) as ?source_label)
+  bind(if(?sk = \"mol\", replace(strafter(?stext, \" - \"), \"<[^>]*>\", \"\"), if(?sk = \"rec\", ?stext, ?nothing)) as ?source_desc)
+  bind(if(?sk = \"mol\", obo:CHEBI_26619, if(?sk = \"taxon\", \"taxon\",
+       coalesce(if(?st = bo:Microorganism, obo:NCIT_C14329, ?st), \"record\"))) as ?source_type)
+  bind(if(?sk = \"mol\", \"natural product\", if(?sk = \"taxon\", \"taxon\",
+       if(?source_type = obo:NCIT_C82948, \"extract\",
+       if(?source_type = obo:NCIT_C14329, \"microorganism strain\",
+       if(?source_type = bo:Sample, \"sample\", \"other source record\"))))) as ?source_type_label)
+  bind(coalesce(?tl, \"\") as ?ttext)
+  bind(replace(replace(replace(replace(?ttext,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?tcap)
+  bind(if(?tk = \"mol\", if(contains(?ttext, \" - \"), strbefore(?ttext, \" - \"), ?ttext),
+       if(?tk = \"taxon\", ?tl, coalesce(if(strstarts(?tcap, \"strain of \"), concat(\"strain \", str(?tid)), ?nothing), ?tcap))) as ?target_label)
+  bind(if(?tk = \"mol\", replace(strafter(?ttext, \" - \"), \"<[^>]*>\", \"\"), if(?tk = \"rec\", ?ttext, ?nothing)) as ?target_desc)
+  bind(if(?tk = \"mol\", obo:CHEBI_26619, if(?tk = \"taxon\", \"taxon\",
+       coalesce(if(?tt = bo:Microorganism, obo:NCIT_C14329, ?tt), \"record\"))) as ?target_type)
+  bind(if(?tk = \"mol\", \"natural product\", if(?tk = \"taxon\", \"taxon\",
+       if(?target_type = obo:NCIT_C82948, \"extract\",
+       if(?target_type = obo:NCIT_C14329, \"microorganism strain\",
+       if(?target_type = bo:Sample, \"sample\", \"other source record\"))))) as ?target_type_label)
+}
+order by ?source_type_label ?source_label ?edge_label ?target_label
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T13:22:19.101+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-natural-product-source-network-around;
+    rdfs:label "Get the network of natural products and sources around a compound, taxon or source record";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "l7QbiKoKO1wwGD8Zu3DKdwk5BodpJt29uQ8uB1IJAN5TGJDq9FjaUU/jtLMyumY/zHHHKqbH4sJukASAmJglvg7gL8GX11Cgz7g1bd1i4WwWREVakou1ziSypIvQPkFW/NrgyzAqZ9AfG3JyFQy799BXMdn0Un5KauN4xOM7S0U=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

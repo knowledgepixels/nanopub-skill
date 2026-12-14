@@ -1,0 +1,238 @@
+@prefix this: <https://w3id.org/np/RAM5rgGo11zW0-GSiehhKegkY6OLtLJ8loLhdR5vwpmRQ> .
+@prefix sub: <https://w3id.org/np/RAM5rgGo11zW0-GSiehhKegkY6OLtLJ8loLhdR5vwpmRQ/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-natural-product-dereplications-about a grlc:grlc-query;
+    dct:description "Given a compound, a taxon, or a sample, strain or extract record (?_about_iri, target field 'about'), this query lists the current nanopublications made with the 'Dereplicating a natural product' template (type obo:CHEBI_26619; those invalidated by their own key and example nanopublications are left out) of that compound, found in that taxon, or deriving from that record directly or up to two steps up the chain of records, newest first: the compound (the ChEBI or Wikidata term the record labels its molecule with), the taxon it was found in, the records of the samples, extracts or strains it derives from, the MSI confidence level of the annotation, the kinds of evidence, who published the record and when. A source record is referred to by the resource its nanopublication introduces, whether the reference names that resource or the nanopublication, and counts only if a current nanopublication introduces it. Returns the same rows as get-natural-product-dereplications with 'about', but finds the records from the given IRI first, so its cost follows the records of that page rather than all dereplications. Labels of terms are the ones looked up when the nanopublication was made.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the dereplications of natural products of one compound, taxon or source record";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix nyon: <https://w3id.org/def/nyon#>
+prefix dwciri: <http://rs.tdwg.org/dwc/iri/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select ?compound ?compound_label ?taxon ?taxon_label
+       ?source_multi_iri ?source_label_multi
+       ?confidence
+       ?evidence_multi_iri ?evidence_label_multi
+       ?by ?date ?np ('^' as ?np_label)
+where {
+  {
+    select ?np ?compound ?taxon ?taxon_label ?di ?date
+           (group_concat(str(?rec1); separator=\" \") as ?source_multi_iri)
+           (group_concat(replace(replace(?recCaption, \"\\\\\\\\\", \"\\\\\\\\\\\\\\\\\"), \"[\\r\\n]+\", \"\\\\\\\\n\"); separator=\"\\n\") as ?source_label_multi)
+    where {
+      {
+        select ?np ?compound ?taxon ?taxon_label ?di ?date ?rec1 (min(?cap) as ?recCaption) where {
+          {
+            # The (dereplication, molecule, source) triples connected to ?_about_iri, found from it.
+            select distinct ?dnp ?da ?molecule ?src where {
+              {
+                graph ?da { ?molecule rdfs:label ?_about_iri ; obo:RO_0001000|obo:RO_0003001 ?src . }
+              } union {
+                graph ?da { ?src biodiv:hasTaxonName ?_about_iri . ?molecule obo:RO_0001000|obo:RO_0003001 ?src . }
+              } union {
+                graph npa:graph {
+                  ?n0 npx:introduces ?_about_iri ;
+                    npa:hasValidSignatureForPublicKeyHash ?k0 ;
+                    np:hasAssertion ?b0 ;
+                    np:hasPublicationInfo ?j0 ;
+                    rdfs:label ?m0 .
+                  filter not exists { ?v0 npx:invalidates ?n0 ; npa:hasValidSignatureForPublicKeyHash ?k0 . }
+                }
+                graph npa:graph { ?r1 npx:introduces? ?_about_iri . }
+                graph ?da { ?src sio:SIO_000628|schema:about ?r1 . ?molecule obo:RO_0001000|obo:RO_0003001 ?src . }
+              } union {
+                graph npa:graph {
+                  ?n0 npx:introduces ?_about_iri ;
+                    npa:hasValidSignatureForPublicKeyHash ?k0 ;
+                    np:hasAssertion ?b0 ;
+                    np:hasPublicationInfo ?j0 ;
+                    rdfs:label ?m0 .
+                  filter not exists { ?v0 npx:invalidates ?n0 ; npa:hasValidSignatureForPublicKeyHash ?k0 . }
+                }
+                graph npa:graph { ?r2 npx:introduces? ?_about_iri . }
+                graph ?b1 { ?x1 sio:SIO_000628 ?r2 . }
+                graph npa:graph {
+                  ?n1 npx:introduces ?x1 ;
+                    npa:hasValidSignatureForPublicKeyHash ?k1 ;
+                    np:hasAssertion ?b1 ;
+                    np:hasPublicationInfo ?j1 ;
+                    rdfs:label ?m1 .
+                  filter not exists { ?v1 npx:invalidates ?n1 ; npa:hasValidSignatureForPublicKeyHash ?k1 . }
+                }
+                graph npa:graph { ?r1 npx:introduces? ?x1 . }
+                graph ?da { ?src sio:SIO_000628|schema:about ?r1 . ?molecule obo:RO_0001000|obo:RO_0003001 ?src . }
+              } union {
+                graph npa:graph {
+                  ?n0 npx:introduces ?_about_iri ;
+                    npa:hasValidSignatureForPublicKeyHash ?k0 ;
+                    np:hasAssertion ?b0 ;
+                    np:hasPublicationInfo ?j0 ;
+                    rdfs:label ?m0 .
+                  filter not exists { ?v0 npx:invalidates ?n0 ; npa:hasValidSignatureForPublicKeyHash ?k0 . }
+                }
+                graph npa:graph { ?r3 npx:introduces? ?_about_iri . }
+                graph ?b2 { ?x2 sio:SIO_000628 ?r3 . }
+                graph npa:graph {
+                  ?n2 npx:introduces ?x2 ;
+                    npa:hasValidSignatureForPublicKeyHash ?k2 ;
+                    np:hasAssertion ?b2 ;
+                    np:hasPublicationInfo ?j2 ;
+                    rdfs:label ?m2 .
+                  filter not exists { ?v2 npx:invalidates ?n2 ; npa:hasValidSignatureForPublicKeyHash ?k2 . }
+                }
+                graph npa:graph { ?r2 npx:introduces? ?x2 . }
+                graph ?b1 { ?x1 sio:SIO_000628 ?r2 . }
+                graph npa:graph {
+                  ?n1 npx:introduces ?x1 ;
+                    npa:hasValidSignatureForPublicKeyHash ?k1 ;
+                    np:hasAssertion ?b1 ;
+                    np:hasPublicationInfo ?j1 ;
+                    rdfs:label ?m1 .
+                  filter not exists { ?v1 npx:invalidates ?n1 ; npa:hasValidSignatureForPublicKeyHash ?k1 . }
+                }
+                graph npa:graph { ?r1 npx:introduces? ?x1 . }
+                graph ?da { ?src sio:SIO_000628|schema:about ?r1 . ?molecule obo:RO_0001000|obo:RO_0003001 ?src . }
+              }
+              graph npa:graph { ?dnp np:hasAssertion ?da ; npx:hasNanopubType obo:CHEBI_26619 . }
+            }
+          }
+          graph npa:graph {
+            ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+              npa:hasValidSignatureForPublicKeyHash ?dkey ;
+              np:hasAssertion ?da ;
+              np:hasPublicationInfo ?di ;
+              dct:created ?dcreated .
+            filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+            filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+          }
+          graph ?da {
+            ?molecule a obo:CHEBI_26619 ;
+              rdfs:label ?mol ;
+              obo:RO_0001000|obo:RO_0003001 ?src .
+          }
+          filter(isIRI(?mol))
+          optional {
+            graph ?da { ?src biodiv:hasTaxonName ?taxon . }
+            optional { graph ?di { ?taxon nt:hasLabelFromApi ?taxon_label . } }
+          }
+          optional {
+            graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+            graph npa:graph {
+              ?ref1 npx:introduces? ?rec1 .
+              ?np1 npx:introduces ?rec1 ;
+                npa:hasValidSignatureForPublicKeyHash ?key1 ;
+                np:hasAssertion ?a1 ;
+                np:hasPublicationInfo ?i1 ;
+                rdfs:label ?l1 .
+              filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+            }
+            bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?cap)
+          }
+          bind(?dnp as ?np)
+          bind(?mol as ?compound)
+          bind(str(?dcreated) as ?date)
+        }
+        group by ?np ?compound ?taxon ?taxon_label ?di ?date ?rec1
+      }
+    }
+    group by ?np ?compound ?taxon ?taxon_label ?di ?date
+  }
+  {
+    select ?np
+           (group_concat(str(?ev); separator=\" \") as ?evidence_multi_iri)
+           (group_concat(replace(replace(?evLabel, \"\\\\\\\\\", \"\\\\\\\\\\\\\\\\\"), \"[\\r\\n]+\", \"\\\\\\\\n\"); separator=\"\\n\") as ?evidence_label_multi)
+           (min(?conf) as ?confidence)
+    where {
+      {
+        select ?np ?ev (min(?evText) as ?evLabel) (min(?level) as ?conf) where {
+          graph npa:graph {
+            ?np npx:hasNanopubType obo:CHEBI_26619 ;
+              np:hasAssertion ?a ;
+              np:hasPublicationInfo ?i .
+          }
+          graph ?a {
+            ?m a obo:CHEBI_26619 ;
+              nyon:hasEvidence ?evNode .
+            ?evNode a ?ev .
+          }
+          optional { graph ?a { ?m obo:SEPIO_0000167 ?confNode . ?confNode rdfs:label ?levelIri . } }
+          optional { graph ?i { ?ev nt:hasLabelFromApi ?evApi . } }
+          bind(coalesce(?evApi, replace(str(?ev), \"^.*[/#]\", \"\")) as ?evFull)
+          bind(if(contains(?evFull, \" - \"), strbefore(?evFull, \" - \"), ?evFull) as ?evText)
+          bind(replace(str(?levelIri), \"^.*annotationLevel([0-9]+)CAWG$\", \"MSI level $1\") as ?level)
+        }
+        group by ?np ?ev
+      }
+    }
+    group by ?np
+  }
+  graph npa:graph { ?np dct:creator ?by . }
+  optional { graph ?di { ?compound nt:hasLabelFromApi ?compoundApi . } }
+  bind(coalesce(?compoundApi, \"\") as ?compoundText)
+  bind(if(contains(?compoundText, \" - \"), strbefore(?compoundText, \" - \"), ?compoundText) as ?compound_label)
+}
+order by desc(?date)
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-14T11:54:36.429+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-natural-product-dereplications-about;
+    rdfs:label "Get the dereplications of natural products of one compound, taxon or source record";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "WLJzON3jye7CIF2uapsFh5c8fbzOlDvNal4IQrSixGcIpGYPXiZYoPDHBbxG9SbqNrO2s68QVwar2vhj0ioRkos6p1qh2S5JcC+EaOlUn3SutMZWIZeB+YbIbAsP54bSNDe/BVhNY0qKC5ayMsN36nk6KU7X7S17p65FETMpIqk=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

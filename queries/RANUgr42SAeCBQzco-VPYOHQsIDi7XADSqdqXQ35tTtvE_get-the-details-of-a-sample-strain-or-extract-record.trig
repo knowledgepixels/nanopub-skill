@@ -1,0 +1,184 @@
+@prefix this: <https://w3id.org/np/RANUgr42SAeCBQzco-VPYOHQsIDi7XADSqdqXQ35tTtvE> .
+@prefix sub: <https://w3id.org/np/RANUgr42SAeCBQzco-VPYOHQsIDi7XADSqdqXQ35tTtvE/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-natural-product-source-record-info a grlc:grlc-query;
+    dct:description "Given a sample, microorganism strain or extract (?_record_iri, target field 'record') introduced by a current nanopublication, this query returns a property/value card read from that nanopublication: the kind of record, its ID, the taxon of a strain, the material, ecosystem, time and coordinates (linked to OpenStreetMap) of a sample, the collection holding a strain, the record it was obtained from, and the note given with it. Labels of terms are the ones looked up when the nanopublication was made. Five further columns feed the buttons of a view and are the same in every row: add_ref_with_taxon_label holds the record and add_taxon_label its taxon if the record names a taxon, add_ref_label holds the record if it names none, add_extract_label holds it if it is a sample or strain, and add_strain_label holds it if it is a sample; each is empty otherwise.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the details of a sample, strain or extract record";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix nyon: <https://w3id.org/def/nyon#>
+prefix dwciri: <http://rs.tdwg.org/dwc/iri/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select ?Property_noheader ?Property_label
+       (group_concat(replace(replace(?val, \"\\\\\\\\\", \"\\\\\\\\\\\\\\\\\"), \"[\\r\\n]+\", \"\\\\\\\\n\"); separator=\"\\n\") as ?Value_multi_val_noheader)
+       (group_concat(replace(replace(?vallabel, \"\\\\\\\\\", \"\\\\\\\\\\\\\\\\\"), \"[\\r\\n]+\", \"\\\\\\\\n\"); separator=\"\\n\") as ?Value_label_multi)
+       (max(if(?recTaxon != \"\", str(?_record_iri), \"\")) as ?add_ref_with_taxon_label)
+       (max(?recTaxon) as ?add_taxon_label)
+       (max(if(?recTaxon = \"\", str(?_record_iri), \"\")) as ?add_ref_label)
+       (max(if(?isSample || ?isStrain, str(?_record_iri), \"\")) as ?add_extract_label)
+       (max(if(?isSample, str(?_record_iri), \"\")) as ?add_strain_label)
+where {
+  {
+    select distinct ?ord ?Property_noheader ?Property_label ?val ?vallabel ?isSample ?isStrain ?recTaxon where {
+      graph npa:graph {
+        ?np0 npx:introduces ?_record_iri ;
+          npa:hasValidSignatureForPublicKeyHash ?key0 ;
+          np:hasAssertion ?a0 ;
+          np:hasPublicationInfo ?i0 ;
+          rdfs:label ?l0 .
+        filter not exists { ?inv0 npx:invalidates ?np0 ; npa:hasValidSignatureForPublicKeyHash ?key0 . }
+      }
+
+        {
+          graph ?a0 { ?_record_iri a ?type . }
+          filter(?type in (bo:Sample, obo:NCIT_C14329, bo:Microorganism, obo:NCIT_C82948))
+          bind(if(?type = bo:Sample, \"sample\", if(?type = obo:NCIT_C82948, \"extract\", \"microorganism strain\")) as ?val)
+          bind(\"\" as ?vallabel)
+          bind(1 as ?ord) bind(rdf:type as ?Property_noheader) bind(\"Kind:\" as ?Property_label)
+        } union
+        {
+          { graph ?a0 { ?_record_iri rdfs:label ?id . } } union { graph ?a0 { ?_record_iri bo:hasSampleMaterial ?mnode . ?mnode rdfs:label ?id . } }
+          bind(str(?id) as ?val)
+          bind(\"\" as ?vallabel)
+          bind(2 as ?ord) bind(dct:identifier as ?Property_noheader) bind(\"ID:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri biodiv:hasTaxonName ?iri . }
+          optional { graph ?i0 { ?iri nt:hasLabelFromApi ?api . } }
+          bind(coalesce(?api, replace(str(?iri), \"^.*[/#]\", \"\")) as ?apiText)
+          bind(if(contains(?apiText, \" - \"), strbefore(?apiText, \" - \"), ?apiText) as ?vallabel)
+          bind(str(?iri) as ?val)
+          bind(3 as ?ord) bind(biodiv:hasTaxonName as ?Property_noheader) bind(\"Taxon:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri bo:hasSampleMaterial ?mnode . ?mnode a ?iri . }
+          optional { graph ?i0 { ?iri nt:hasLabelFromApi ?api . } }
+          bind(coalesce(?api, replace(str(?iri), \"^.*[/#]\", \"\")) as ?apiText)
+          bind(if(contains(?apiText, \" - \"), strbefore(?apiText, \" - \"), ?apiText) as ?vallabel)
+          bind(str(?iri) as ?val)
+          bind(4 as ?ord) bind(bo:hasSampleMaterial as ?Property_noheader) bind(\"Material:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri bo:hasSamplingLocation ?loc . ?loc bo:hasEcosystem ?iri . }
+          optional { graph ?i0 { ?iri nt:hasLabelFromApi ?api . } }
+          bind(coalesce(?api, replace(str(?iri), \"^.*[/#]\", \"\")) as ?apiText)
+          bind(if(contains(?apiText, \" - \"), strbefore(?apiText, \" - \"), ?apiText) as ?vallabel)
+          bind(str(?iri) as ?val)
+          bind(5 as ?ord) bind(bo:hasEcosystem as ?Property_noheader) bind(\"Ecosystem:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri biolink:timepoint ?time . }
+          bind(replace(str(?time), \"T\", \" \") as ?val)
+          bind(\"\" as ?vallabel)
+          bind(6 as ?ord) bind(biolink:timepoint as ?Property_noheader) bind(\"Date:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri bo:hasSamplingLocation ?loc . ?loc biodiv:hasLocationCoordinates ?coord . }
+          filter(regex(str(?coord), \"^[+]?-?[0-9.]+[+-][0-9.]+\"))
+          bind(replace(str(?coord), \"^[+]?(-?[0-9.]+)([+-])([0-9.]+).*$\", \"$1\") as ?lat)
+          bind(replace(replace(str(?coord), \"^[+]?(-?[0-9.]+)([+-])([0-9.]+).*$\", \"$2$3\"), \"^[+]\", \"\") as ?lon)
+          bind(concat('<span><a href=\"https://www.openstreetmap.org/?mlat=', ?lat, '&amp;mlon=', ?lon, '#map=7/', ?lat, '/', ?lon, '\">', ?lat, ', ', ?lon, '</a></span>') as ?val)
+          bind(\"\" as ?vallabel)
+          bind(7 as ?ord) bind(biodiv:hasLocationCoordinates as ?Property_noheader) bind(\"Location:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri dwciri:inCollection ?iri . }
+          bind(str(?iri) as ?val)
+          bind(replace(replace(str(?iri), \"^https?://(www[.])?\", \"\"), \"/$\", \"\") as ?vallabel)
+          bind(8 as ?ord) bind(dwciri:inCollection as ?Property_noheader) bind(\"Collection:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?_record_iri sio:SIO_000628 ?ref1 . }
+          graph npa:graph {
+            ?ref1 npx:introduces? ?rec1 .
+            ?np1 npx:introduces ?rec1 ;
+              npa:hasValidSignatureForPublicKeyHash ?key1 ;
+              np:hasAssertion ?a1 ;
+              np:hasPublicationInfo ?i1 ;
+              rdfs:label ?l1 .
+            filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+          }
+          bind(str(?rec1) as ?val)
+          bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?vallabel)
+          bind(9 as ?ord) bind(sio:SIO_000628 as ?Property_noheader) bind(\"Obtained from:\" as ?Property_label)
+        } union
+        {
+          graph ?a0 { ?a0 rdfs:comment ?comment . }
+          bind(str(?comment) as ?val)
+          bind(\"\" as ?vallabel)
+          bind(10 as ?ord) bind(rdfs:comment as ?Property_noheader) bind(\"Note:\" as ?Property_label)
+        }
+      bind(exists { graph ?a0 { ?_record_iri a bo:Sample . } } as ?isSample)
+      bind(exists { graph ?a0 { ?_record_iri a ?strainType . } filter(?strainType in (obo:NCIT_C14329, bo:Microorganism)) } as ?isStrain)
+      optional { select ?a0 (min(str(?rt)) as ?recTaxon0) where { graph ?a0 { ?_record_iri biodiv:hasTaxonName ?rt . } } group by ?a0 }
+      bind(coalesce(?recTaxon0, \"\") as ?recTaxon)
+    }
+  }
+}
+group by ?ord ?Property_noheader ?Property_label
+order by ?ord
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T13:55:35.061+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-natural-product-source-record-info;
+    npx:supersedes <https://w3id.org/np/RAejExrRCJcEhhMLesajr0GBQsnNJMI52_khLXCKDqQPs>;
+    rdfs:label "Get the details of a sample, strain or extract record";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "rFSOEo8d6YE60JivZBlOuViz74yZaYUeZy8bQwFA5wNwz11Ru+J9O+fA5Rt/IccOvo1Vj8TZuZ4scoFINxKsJ/+jXwJOUlDUzZB2nB93kqbjHpDC+LJHL1fCMNMA6fL/lp0rNASX6iufthFHvVkrmx5hremtM/ZWBTlvdOP+ukc=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

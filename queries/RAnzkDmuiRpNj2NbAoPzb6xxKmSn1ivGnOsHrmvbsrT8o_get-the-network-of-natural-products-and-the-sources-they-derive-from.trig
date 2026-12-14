@@ -1,0 +1,396 @@
+@prefix this: <https://w3id.org/np/RAnzkDmuiRpNj2NbAoPzb6xxKmSn1ivGnOsHrmvbsrT8o> .
+@prefix sub: <https://w3id.org/np/RAnzkDmuiRpNj2NbAoPzb6xxKmSn1ivGnOsHrmvbsrT8o/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-natural-product-source-network a grlc:grlc-query;
+    dct:description "Returns the dereplicated natural products on the network together with what they come from, as a network of one row per edge, for a network view (gen:NetworkView). It reads the current nanopublications made with the 'Dereplicating a natural product' template (type obo:CHEBI_26619; those invalidated by their own key and example nanopublications are left out). A natural product is named by the ChEBI or Wikidata term the record labels it with, so several records of the same compound make one node. It is linked to the taxon it was found in and to the records of the samples, extracts and strains it derives from; those records are followed two steps further (an extract's strain, a strain's sample) and strains are linked to their taxon. A record is referred to by the resource its nanopublication introduces, whether the reference names that resource or the nanopublication, and only records with a current nanopublication introducing them are shown. Labels of terms are the ones looked up when the nanopublication was made; records are captioned from their nanopublication's label. The query takes no parameters.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the network of natural products and the sources they derive from";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select distinct ?source ?source_label ?source_desc ?source_type ?source_type_label
+       ?edge_type ?edge_label
+       ?target ?target_label ?target_desc ?target_type ?target_type_label
+       ?np ('^' as ?np_label)
+where {
+  {
+    # A natural product and the taxon it was found in.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src biodiv:hasTaxonName ?target . }
+    optional { graph ?di { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(?taxonLabel as ?target_label)
+    bind(\"taxon\" as ?target_type)
+    bind(\"taxon\" as ?target_type_label)
+    bind(biodiv:hasTaxonName as ?edge_type)
+    optional { graph ?di { ?mol nt:hasLabelFromApi ?molApi . } }
+    bind(coalesce(?molApi, \"\") as ?molText)
+    bind(if(contains(?molText, \" - \"), strbefore(?molText, \" - \"), ?molText) as ?molLabel)
+    bind(replace(strafter(?molText, \" - \"), \"<[^>]*>\", \"\") as ?molDesc)
+    bind(?mol as ?source)
+    bind(?molLabel as ?source_label)
+    bind(?molDesc as ?source_desc)
+    bind(obo:CHEBI_26619 as ?source_type)
+    bind(\"natural product\" as ?source_type_label)
+    bind(\"found in\" as ?edge_label)
+    bind(?dnp as ?np)
+  } union {
+    # A natural product and the record of the sample, extract or strain it comes from.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    optional { graph ?di { ?mol nt:hasLabelFromApi ?molApi . } }
+    bind(coalesce(?molApi, \"\") as ?molText)
+    bind(if(contains(?molText, \" - \"), strbefore(?molText, \" - \"), ?molText) as ?molLabel)
+    bind(replace(strafter(?molText, \" - \"), \"<[^>]*>\", \"\") as ?molDesc)
+    bind(?mol as ?source)
+    bind(?molLabel as ?source_label)
+    bind(?molDesc as ?source_desc)
+    bind(obo:CHEBI_26619 as ?source_type)
+    bind(\"natural product\" as ?source_type_label)
+    bind(?rec1 as ?target)
+    bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?target_label)
+    bind(?l1 as ?target_desc)
+    bind(coalesce(if(?t1 = bo:Microorganism, obo:NCIT_C14329, ?t1), \"record\") as ?target_type)
+    bind(if(?target_type = obo:NCIT_C82948, \"extract\",
+         if(?target_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?target_type = bo:Sample, \"sample\", \"other source record\"))) as ?target_type_label)
+    bind(obo:RO_0001000 as ?edge_type)
+    bind(\"derives from\" as ?edge_label)
+    bind(?dnp as ?np)
+  } union {
+    # That record and the record it was obtained from (an extract's strain, a strain's sample).
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    bind(?rec1 as ?source)
+    bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?source_label)
+    bind(?l1 as ?source_desc)
+    bind(coalesce(if(?t1 = bo:Microorganism, obo:NCIT_C14329, ?t1), \"record\") as ?source_type)
+    bind(if(?source_type = obo:NCIT_C82948, \"extract\",
+         if(?source_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?source_type = bo:Sample, \"sample\", \"other source record\"))) as ?source_type_label)
+    bind(?rec2 as ?target)
+    bind(replace(replace(replace(replace(?l2,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?target_label)
+    bind(?l2 as ?target_desc)
+    bind(coalesce(if(?t2 = bo:Microorganism, obo:NCIT_C14329, ?t2), \"record\") as ?target_type)
+    bind(if(?target_type = obo:NCIT_C82948, \"extract\",
+         if(?target_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?target_type = bo:Sample, \"sample\", \"other source record\"))) as ?target_type_label)
+    bind(sio:SIO_000628 as ?edge_type)
+    bind(\"obtained from\" as ?edge_label)
+    bind(?np1 as ?np)
+  } union {
+    # One step further up the same chain.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    graph ?a2 { ?rec2 sio:SIO_000628 ?ref3 . }
+    graph npa:graph {
+      ?ref3 npx:introduces? ?rec3 .
+      ?np3 npx:introduces ?rec3 ;
+        npa:hasValidSignatureForPublicKeyHash ?key3 ;
+        np:hasAssertion ?a3 ;
+        np:hasPublicationInfo ?i3 ;
+        rdfs:label ?l3 .
+      filter not exists { ?inv3 npx:invalidates ?np3 ; npa:hasValidSignatureForPublicKeyHash ?key3 . }
+    }
+    optional { graph ?a3 { ?rec3 a ?t3 . } }
+    bind(?rec2 as ?source)
+    bind(replace(replace(replace(replace(?l2,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?source_label)
+    bind(?l2 as ?source_desc)
+    bind(coalesce(if(?t2 = bo:Microorganism, obo:NCIT_C14329, ?t2), \"record\") as ?source_type)
+    bind(if(?source_type = obo:NCIT_C82948, \"extract\",
+         if(?source_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?source_type = bo:Sample, \"sample\", \"other source record\"))) as ?source_type_label)
+    bind(?rec3 as ?target)
+    bind(replace(replace(replace(replace(?l3,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?target_label)
+    bind(?l3 as ?target_desc)
+    bind(coalesce(if(?t3 = bo:Microorganism, obo:NCIT_C14329, ?t3), \"record\") as ?target_type)
+    bind(if(?target_type = obo:NCIT_C82948, \"extract\",
+         if(?target_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?target_type = bo:Sample, \"sample\", \"other source record\"))) as ?target_type_label)
+    bind(sio:SIO_000628 as ?edge_type)
+    bind(\"obtained from\" as ?edge_label)
+    bind(?np2 as ?np)
+  } union {
+    # The taxon of a strain the natural product derives from directly.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?target . }
+    optional { graph ?i1 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(?taxonLabel as ?target_label)
+    bind(\"taxon\" as ?target_type)
+    bind(\"taxon\" as ?target_type_label)
+    bind(biodiv:hasTaxonName as ?edge_type)
+    bind(?rec1 as ?source)
+    bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?source_label)
+    bind(?l1 as ?source_desc)
+    bind(coalesce(if(?t1 = bo:Microorganism, obo:NCIT_C14329, ?t1), \"record\") as ?source_type)
+    bind(if(?source_type = obo:NCIT_C82948, \"extract\",
+         if(?source_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?source_type = bo:Sample, \"sample\", \"other source record\"))) as ?source_type_label)
+    bind(\"is of taxon\" as ?edge_label)
+    bind(?np1 as ?np)
+  } union {
+    # The taxon of a strain one step up the chain.
+    graph npa:graph {
+      ?dnp npx:hasNanopubType obo:CHEBI_26619 ;
+        npa:hasValidSignatureForPublicKeyHash ?dkey ;
+        np:hasAssertion ?da ;
+        np:hasPublicationInfo ?di .
+      filter not exists { ?dinv npx:invalidates ?dnp ; npa:hasValidSignatureForPublicKeyHash ?dkey . }
+      filter not exists { ?dnp npx:hasNanopubType npx:ExampleNanopub . }
+    }
+    graph ?da {
+      ?molecule a obo:CHEBI_26619 ;
+        rdfs:label ?mol ;
+        obo:RO_0001000|obo:RO_0003001 ?src .
+    }
+    filter(isIRI(?mol))
+    graph ?da { ?src sio:SIO_000628|schema:about ?ref1 . }
+    graph npa:graph {
+      ?ref1 npx:introduces? ?rec1 .
+      ?np1 npx:introduces ?rec1 ;
+        npa:hasValidSignatureForPublicKeyHash ?key1 ;
+        np:hasAssertion ?a1 ;
+        np:hasPublicationInfo ?i1 ;
+        rdfs:label ?l1 .
+      filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+    }
+    optional { graph ?a1 { ?rec1 a ?t1 . } }
+    graph ?a1 { ?rec1 sio:SIO_000628 ?ref2 . }
+    graph npa:graph {
+      ?ref2 npx:introduces? ?rec2 .
+      ?np2 npx:introduces ?rec2 ;
+        npa:hasValidSignatureForPublicKeyHash ?key2 ;
+        np:hasAssertion ?a2 ;
+        np:hasPublicationInfo ?i2 ;
+        rdfs:label ?l2 .
+      filter not exists { ?inv2 npx:invalidates ?np2 ; npa:hasValidSignatureForPublicKeyHash ?key2 . }
+    }
+    optional { graph ?a2 { ?rec2 a ?t2 . } }
+    graph ?a2 { ?rec2 biodiv:hasTaxonName ?target . }
+    optional { graph ?i2 { ?target nt:hasLabelFromApi ?taxonLabel . } }
+    bind(?taxonLabel as ?target_label)
+    bind(\"taxon\" as ?target_type)
+    bind(\"taxon\" as ?target_type_label)
+    bind(biodiv:hasTaxonName as ?edge_type)
+    bind(?rec2 as ?source)
+    bind(replace(replace(replace(replace(?l2,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?source_label)
+    bind(?l2 as ?source_desc)
+    bind(coalesce(if(?t2 = bo:Microorganism, obo:NCIT_C14329, ?t2), \"record\") as ?source_type)
+    bind(if(?source_type = obo:NCIT_C82948, \"extract\",
+         if(?source_type = obo:NCIT_C14329, \"microorganism strain\",
+         if(?source_type = bo:Sample, \"sample\", \"other source record\"))) as ?source_type_label)
+    bind(\"is of taxon\" as ?edge_label)
+    bind(?np2 as ?np)
+  }
+}
+order by ?source_type_label ?source_label ?edge_label ?target_label
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T11:32:55.187+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-natural-product-source-network;
+    npx:supersedes <https://w3id.org/np/RA77ZUxcQqnQBrW1g9RIibFPMv383AWefwnGNlGiKLkU4>;
+    rdfs:label "Get the network of natural products and the sources they derive from";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "dXJNOICYb81hpj8abMK8PaH/dO3hSuB1mEVGMhjXyr7Fi52dzFhXkjY4FMryIBDEpxS1tIW52eP5RECodjxOqcSHmP7A5H0Gb9sAI/pfdxq2ikZWRTotfbZt3o7zkRdAKVexosDE+cTErFJhO9jYzSjrCzogwWlYgPoq8+M1YjM=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

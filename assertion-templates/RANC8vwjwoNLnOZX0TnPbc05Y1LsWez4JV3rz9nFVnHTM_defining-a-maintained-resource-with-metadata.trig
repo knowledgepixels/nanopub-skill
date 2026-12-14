@@ -1,0 +1,247 @@
+@prefix this: <https://w3id.org/np/RANC8vwjwoNLnOZX0TnPbc05Y1LsWez4JV3rz9nFVnHTM> .
+@prefix sub: <https://w3id.org/np/RANC8vwjwoNLnOZX0TnPbc05Y1LsWez4JV3rz9nFVnHTM/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  <http://purl.org/dc/dcmitype/Collection> rdfs:label "collection" .
+  
+  dct:contributor rdfs:label "has the contributor" .
+  
+  dct:creator rdfs:label "was created by" .
+  
+  dct:description rdfs:label "has the description" .
+  
+  dct:license rdfs:label "is available under the licence" .
+  
+  dct:publisher rdfs:label "is published by" .
+  
+  <http://purl.org/spar/fabio/SystematicReview> rdfs:label "systematic review" .
+  
+  vann:preferredNamespacePrefix rdfs:label "has the preferred prefix" .
+  
+  doap:repository rdfs:label "has its source at" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  rdfs:label rdfs:label "has the label" .
+  
+  rdfs:seeAlso rdfs:label "has a page at" .
+  
+  owl:Ontology rdfs:label "OWL ontology" .
+  
+  owl:versionInfo rdfs:label "has the version" .
+  
+  <http://www.w3.org/2008/05/skos#ConceptScheme> rdfs:label "SKOS concept scheme" .
+  
+  dcat:contactPoint rdfs:label "has the contact" .
+  
+  dcat:keyword rdfs:label "has the keyword" .
+  
+  foaf:homepage rdfs:label "has the homepage" .
+  
+  <https://creativecommons.org/licenses/by-sa/4.0/> rdfs:label "CC BY-SA 4.0" .
+  
+  <https://creativecommons.org/licenses/by/4.0/> rdfs:label "CC BY 4.0" .
+  
+  <https://creativecommons.org/publicdomain/zero/1.0/> rdfs:label "CC0 1.0" .
+  
+  gen:MaintainedResource rdfs:label "maintained resource" .
+  
+  gen:hasNamespace rdfs:label "has the namespace" .
+  
+  gen:isMaintainedBy rdfs:label "is maintained by" .
+  
+  sub:contact a nt:ExternalUriPlaceholder;
+    rdfs:label "ORCID or mailto: address of the contact" .
+  
+  sub:contributor a nt:AgentPlaceholder, nt:ExternalUriPlaceholder;
+    rdfs:label "ORCID or other IRI of a contributor" .
+  
+  sub:creator a nt:AgentPlaceholder, nt:ExternalUriPlaceholder;
+    rdfs:label "ORCID or other IRI of a creator" .
+  
+  sub:description a nt:LongLiteralPlaceholder;
+    rdfs:label "the description of the resource" .
+  
+  sub:homepage a nt:ExternalUriPlaceholder;
+    rdfs:label "address of its homepage" .
+  
+  sub:keyword a nt:LiteralPlaceholder;
+    rdfs:label "a keyword" .
+  
+  sub:label a nt:LiteralPlaceholder;
+    rdfs:label "the name of the resource" .
+  
+  sub:license a nt:ExternalUriPlaceholder, nt:GuidedChoicePlaceholder;
+    rdfs:label "the licence under which it can be reused";
+    nt:possibleValue <https://creativecommons.org/licenses/by-sa/4.0/>, <https://creativecommons.org/licenses/by/4.0/>,
+      <https://creativecommons.org/publicdomain/zero/1.0/> .
+  
+  sub:namespace a nt:ExternalUriPlaceholder;
+    rdfs:label "namespace URI prefix" .
+  
+  sub:page a nt:ExternalUriPlaceholder;
+    rdfs:label "address of another page about it (documentation, browser)" .
+  
+  sub:prefix a nt:LiteralPlaceholder;
+    rdfs:label "preferred namespace prefix, e.g. pehmatrix" .
+  
+  sub:publisher a nt:ExternalUriPlaceholder;
+    rdfs:label "ROR ID or other IRI of the publishing organization or project" .
+  
+  sub:repository a nt:ExternalUriPlaceholder;
+    rdfs:label "address of its source repository" .
+  
+  sub:resource a nt:ExternalUriPlaceholder, nt:IntroducedResource;
+    rdfs:label "resource identifier" .
+  
+  sub:space a nt:GuidedChoicePlaceholder;
+    rdfs:label "the space maintaining this resource";
+    nt:possibleValuesFromApi "https://w3id.org/np/l/nanopub-query-1.1/api/RAyMrQ89RECTi9gZK5q7gjL1wKTiP8StkLy0NIkkCiyew/find-things?type=https://w3id.org/kpxl/gen/terms/Space" .
+  
+  sub:st00 rdf:object gen:MaintainedResource;
+    rdf:predicate rdf:type;
+    rdf:subject sub:resource .
+  
+  sub:st01 a nt:OptionalStatement;
+    rdf:object sub:type;
+    rdf:predicate rdf:type;
+    rdf:subject sub:resource .
+  
+  sub:st02 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:resource .
+  
+  sub:st03 rdf:object sub:description;
+    rdf:predicate dct:description;
+    rdf:subject sub:resource .
+  
+  sub:st04 rdf:object sub:space;
+    rdf:predicate gen:isMaintainedBy;
+    rdf:subject sub:resource .
+  
+  sub:st05 a nt:OptionalStatement;
+    rdf:object sub:namespace;
+    rdf:predicate gen:hasNamespace;
+    rdf:subject sub:resource .
+  
+  sub:st06 a nt:OptionalStatement;
+    rdf:object sub:license;
+    rdf:predicate dct:license;
+    rdf:subject sub:resource .
+  
+  sub:st07 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:creator;
+    rdf:predicate dct:creator;
+    rdf:subject sub:resource .
+  
+  sub:st08 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:contributor;
+    rdf:predicate dct:contributor;
+    rdf:subject sub:resource .
+  
+  sub:st09 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:publisher;
+    rdf:predicate dct:publisher;
+    rdf:subject sub:resource .
+  
+  sub:st10 a nt:OptionalStatement;
+    rdf:object sub:version;
+    rdf:predicate owl:versionInfo;
+    rdf:subject sub:resource .
+  
+  sub:st11 a nt:OptionalStatement;
+    rdf:object sub:homepage;
+    rdf:predicate foaf:homepage;
+    rdf:subject sub:resource .
+  
+  sub:st12 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:repository;
+    rdf:predicate doap:repository;
+    rdf:subject sub:resource .
+  
+  sub:st13 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:page;
+    rdf:predicate rdfs:seeAlso;
+    rdf:subject sub:resource .
+  
+  sub:st14 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:keyword;
+    rdf:predicate dcat:keyword;
+    rdf:subject sub:resource .
+  
+  sub:st15 a nt:OptionalStatement;
+    rdf:object sub:prefix;
+    rdf:predicate vann:preferredNamespacePrefix;
+    rdf:subject sub:resource .
+  
+  sub:st16 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:contact;
+    rdf:predicate dcat:contactPoint;
+    rdf:subject sub:resource .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A version of “Defining a maintained resource” with optional metadata. Such nanopublications declare a resource maintained by a space (e.g. organization, group, community), such as an ontology or vocabulary, with optional metadata about it: licence, creators, contributors, publisher, version, homepage, repository, further pages, keywords, preferred namespace prefix and contact. The metadata follows what ontology catalogues (OntoPortal's MOD, FAIRsharing) look for.";
+    rdfs:label "Defining a maintained resource, with metadata";
+    nt:hasStatement sub:st00, sub:st01, sub:st02, sub:st03, sub:st04, sub:st05, sub:st06,
+      sub:st07, sub:st08, sub:st09, sub:st10, sub:st11, sub:st12, sub:st13, sub:st14, sub:st15,
+      sub:st16;
+    nt:hasTag "Spaces" .
+  
+  sub:type a nt:GuidedChoicePlaceholder;
+    rdfs:label "type of the resource";
+    nt:possibleValue <http://purl.org/dc/dcmitype/Collection>, <http://purl.org/spar/fabio/SystematicReview>,
+      owl:Ontology, <http://www.w3.org/2008/05/skos#ConceptScheme>, nt:AssertionTemplate .
+  
+  sub:version a nt:LiteralPlaceholder;
+    rdfs:label "current version, e.g. 1.0" .
+  
+  nt:AssertionTemplate rdfs:label "assertion template" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-11T11:27:56.945+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    rdfs:label "Defining a maintained resource, with metadata";
+    prov:wasDerivedFrom <https://w3id.org/np/RAuoIiBPtkpMCALeI5AWNlQHoXdBfqZwqj_sVHiBGbfQo>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "JHw5nS8SqdAvCcB82H9cHJUohK6Z6Z8Xw83D4zukBC3dc9c5qsky3BSbPP89EEkE10VfSsqoGf+fPjqHnhy43hpw2G/w2+0pN2gCXNbC1reRQXAVyuJKwu7x6PPv9N3dT6c2rczBxNwGH8g7w6g3js3zqmYsrKam7dsb6mG0seo=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

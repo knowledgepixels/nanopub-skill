@@ -1,0 +1,78 @@
+@prefix this: <https://w3id.org/np/RA9TtEFLh60uH3i39V9pAZaWGwSHQltuHDXu7Utrt3CWI> .
+@prefix sub: <https://w3id.org/np/RA9TtEFLh60uH3i39V9pAZaWGwSHQltuHDXu7Utrt3CWI/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-disgenet-associations a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Returns the gene-disease associations of the DisGeNET dataset, as signed by the DisGeNET Bot, with their class, gene (NCBI Gene), disease (UMLS), source database and, where given, PubMed article.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the gene-disease associations of the DisGeNET dataset";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/type/ab0ce4a2e5ed926871534439aa33e8ef8c96ec8207ed690b98440d90cd87293f>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix prov: <http://www.w3.org/ns/prov#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix sio: <http://semanticscience.org/resource/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+
+select ?association ?association_label ?gene ?gene_label ?disease ?disease_label ?source ?source_label ?pubmed ?pubmed_label ?np (\"^\" as ?np_label) where {
+  graph npa:graph {
+    ?np npa:hasValidSignatureForPublicKeyHash \"4dc865ede19567ec01de0fca9c59695856f7073c26e1029fe65c04a70db7d260\" .
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash \"4dc865ede19567ec01de0fca9c59695856f7073c26e1029fe65c04a70db7d260\" . }
+    ?np np:hasAssertion ?a ; np:hasProvenance ?p ; np:hasPublicationInfo ?i ; npx:introduces ?association .
+  }
+  graph ?i { ?np rdfs:label ?np_title . }
+  graph ?a {
+    ?association sio:SIO_000628 ?gene . filter(strstarts(str(?gene), \"http://identifiers.org/ncbigene/\"))
+    ?association sio:SIO_000628 ?disease . filter(strstarts(str(?disease), \"http://linkedlifedata.com/resource/umls/id/\"))
+  }
+  optional { graph ?p { ?a prov:wasDerivedFrom ?source . } }
+  optional { graph ?p { ?a sio:SIO_000772 ?pubmed . } }
+  bind(strbefore(?np_title, \": \") as ?association_label)
+  bind(concat(\"NCBI Gene \", strafter(str(?gene), \"ncbigene/\")) as ?gene_label)
+  bind(concat(\"UMLS \", strafter(str(?disease), \"umls/id/\")) as ?disease_label)
+  bind(strafter(str(?source), \"void/\") as ?source_label)
+  bind(concat(\"PMID \", strafter(str(?pubmed), \"pubmed/\")) as ?pubmed_label)
+}
+order by ?association_label xsd:integer(strafter(str(?gene), \"ncbigene/\")) ?disease""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-10T09:05:24.645+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-disgenet-associations;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "nvx1HuELjRP4UfYeUo6UFD9Z+5h23EkOniV4C4JEd+vxwgOXhPYfNDnoy6123mSHb9SRz4W9cuLfGuSnlXBfD4kcl8eY1AUU2b2TEB9kptqRcItEHaImOGujrSvuWjTgMg/UA6eiLintummYUM80XulgCffd2MWdTW5XcjkLlhI=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

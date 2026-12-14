@@ -1,0 +1,56 @@
+@prefix this: <https://w3id.org/np/RAUIYO5Zy_J61TOrM4pdijwKE0vO0SZLfn83ApoTw52zM> .
+@prefix sub: <https://w3id.org/np/RAUIYO5Zy_J61TOrM4pdijwKE0vO0SZLfn83ApoTw52zM/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:viewVersion a gen:MapView, gen:ResourceView;
+    dct:isVersionOf sub:sample-locations-map-view;
+    dct:title "🗺️ Sample locations";
+    rdfs:label "Map view of the locations of collected samples";
+    gen:appliesToInstancesOf gen:Space;
+    gen:governedBy <https://w3id.org/spaces/biodiversity>;
+    gen:hasStructuralPosition "4.4.sampleLocations";
+    gen:hasViewQuery <https://w3id.org/np/RAa1avCIQd0yBP7mPziGS9JWfVsDuE4bHxRm4wNz5Nsas/get-sample-locations>;
+    gen:hasViewQueryTargetField "void" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T15:34:30.214+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:viewVersion;
+    npx:introduces sub:sample-locations-map-view;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAUjRuAqit4GDeQ71wPBAobvYeh09iSCn4L2p0EANmj_M/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "NOfnBUjz7U1m4nPvcKhy7QCbpTHY6tyNfTb5JpCHfB/HJIFIKMP5m8wJwza8Q7j11/CRrzWeQj9846VKfXG26CmJq9lsY2KoVYHfpjk6ZkM2lFN3dkQFDf8V7aATL0Ax22cMQwISwqC8d9D7pHtoF5TKx28jyb6Lw7jCCxoAKPY=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

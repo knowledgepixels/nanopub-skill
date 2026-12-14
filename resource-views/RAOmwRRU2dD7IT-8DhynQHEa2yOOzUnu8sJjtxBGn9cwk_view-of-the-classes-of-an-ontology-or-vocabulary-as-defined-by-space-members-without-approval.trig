@@ -1,0 +1,70 @@
+@prefix this: <https://w3id.org/np/RAOmwRRU2dD7IT-8DhynQHEa2yOOzUnu8sJjtxBGn9cwk> .
+@prefix sub: <https://w3id.org/np/RAOmwRRU2dD7IT-8DhynQHEa2yOOzUnu8sJjtxBGn9cwk/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:01-add-class-action a gen:ViewResultAction;
+    rdfs:label "add class...";
+    gen:hasActionTemplate <https://w3id.org/np/RA6Oz3cAiH2ZJZmlNVi3P_RgT_ks67JDOWuNXKMNZ2QwQ>;
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "void";
+    gen:hasActionTemplateTargetField "vocabulary";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:02-override-action a gen:ViewEntryAction;
+    rdfs:label "override...";
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "override_target:@override override_template:@template";
+    gen:hasActionTemplateTargetField "void";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:viewVersion a gen:ResourceView, gen:TabularView;
+    dct:isVersionOf <https://w3id.org/np/RA8pwClUoshddZLhhIhBbkXKYQIpfUhUSNf56FSdrvL9g/member-classes-view>;
+    dct:title "🏷 Classes";
+    rdfs:label "View of the classes of an ontology or vocabulary as defined by space members, without approval";
+    gen:appliesToInstancesOf gen:MaintainedResource;
+    gen:governedBy <https://w3id.org/spaces/knowledgepixels>;
+    gen:hasStructuralPosition "4.3.classes.2";
+    gen:hasViewAction sub:01-add-class-action, sub:02-override-action;
+    gen:hasViewQuery <https://w3id.org/np/RAqguMyUO7IfWNcY1tJH0Xat6dQjNKl9J7Q8lcJWLZy2w/get-classes-of-an-ontology-from-space-members>;
+    gen:hasViewQueryTargetField "ontology" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-13T11:12:03.150+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:viewVersion;
+    npx:introduces <https://w3id.org/np/RA8pwClUoshddZLhhIhBbkXKYQIpfUhUSNf56FSdrvL9g/member-classes-view>;
+    npx:supersedes <https://w3id.org/np/RA8pwClUoshddZLhhIhBbkXKYQIpfUhUSNf56FSdrvL9g>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAUjRuAqit4GDeQ71wPBAobvYeh09iSCn4L2p0EANmj_M/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "cD04a0Dalvf9d6prJD12Aic61kymVpMS26+tceDOg1X+X/o771PjMu/EvPzb3lRqJwuFMbQCs3hDffbN0+Qro+qqnKa5/eTyINoENGSS/8w70qyNZzx6/DIT+Ny6/6d7EMgl3A9QemVe0mi093oi61iA1KV/ydCokZnBhRIJyDg=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

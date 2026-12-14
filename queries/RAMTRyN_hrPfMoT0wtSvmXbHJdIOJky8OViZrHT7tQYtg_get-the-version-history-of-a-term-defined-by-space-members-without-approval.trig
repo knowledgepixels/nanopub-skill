@@ -1,0 +1,133 @@
+@prefix this: <https://w3id.org/np/RAMTRyN_hrPfMoT0wtSvmXbHJdIOJky8OViZrHT7tQYtg> .
+@prefix sub: <https://w3id.org/np/RAMTRyN_hrPfMoT0wtSvmXbHJdIOJky8OViZrHT7tQYtg/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-member-term-version-history a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Returns the version history of a term of an ontology or vocabulary, for display on the term's part page. Each row is a nanopublication that introduces, describes or embeds the term and either states that it is part of an ontology or vocabulary or is superseded, directly or through later versions, by one that does (so documentation topics that reuse the term's IRI are left out), newest first, with its creation date, the label the term had in that version, the first line of its change note (at most 50 characters), and its author. The '✓ current' version is the newest one that is not superseded or retracted and is signed by a member, maintainer or admin of the space maintaining the ontology the term is part of; no approval is needed. Other status markers are superseded, retracted, deprecated, withdrawn and example. The override_target and override_template columns are filled only on the current row, with that nanopublication and the template it was made with, so that a per-row override action opens the right form.";
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    rdfs:label "Get the version history of a term defined by space members, without approval";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+prefix foaf: <http://xmlns.com/foaf/0.1/>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix schema: <https://schema.org/>
+
+select ?Date ?Label ?Change_note ?Author ?Author_label ?Status_multi ?override_target ?override_template ?np ?np_label where {
+  {
+    select (max(concat(str(?cDate), \">\", str(?cNp))) as ?maxCurrent) where {
+      graph npa:graph {
+        ?cNp npa:hasValidSignatureForPublicKeyHash ?cPubkeyhash ;
+             dct:created ?cDate ;
+             np:hasAssertion ?cA .
+        ?cNp npx:introduces|npx:describes|npx:embeds ?_term_iri .
+        filter not exists { ?cInv npx:invalidates ?cNp ; npa:hasValidSignatureForPublicKeyHash ?cPubkeyhash . }
+      }
+      graph ?cA { ?_term_iri dct:isPartOf|dct:partOf|schema:isPartOf ?cResource . }
+      service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+        graph npa:graph { <http://purl.org/nanopub/admin/thisRepo> npa:hasCurrentSpaceState ?cStateG . }
+        graph ?cStateG {
+          ?cResource npa:isMaintainedBy ?cSpace .
+          ?cRi a gen:RoleInstantiation ; npa:forSpace ?cSpace ; npa:hasRoleType ?cTier ; npa:forAgent ?cAgent .
+          values ?cTier { gen:AdminRole gen:MaintainerRole gen:MemberRole }
+          ?cAcct a npa:AccountState ; npa:agent ?cAgent ; npa:pubkey ?cPubkeyhash .
+        }
+      }
+    }
+  }
+  graph npa:graph {
+    ?np npx:introduces|npx:describes|npx:embeds ?_term_iri ;
+        npa:hasValidSignatureForPublicKeyHash ?pubkeyhash ;
+        dct:created ?Date ;
+        np:hasAssertion ?a ;
+        np:hasPublicationInfo ?pi .
+    optional { ?np npx:signedBy ?Author . }
+  }
+  filter (exists { graph ?a { ?_term_iri dct:isPartOf|dct:partOf|schema:isPartOf ?partOf . } } ||
+          exists {
+            graph npa:graph { ?newer npx:supersedes+ ?np ; npx:introduces|npx:describes|npx:embeds ?_term_iri ; np:hasAssertion ?newerA . }
+            graph ?newerA { ?_term_iri dct:isPartOf|dct:partOf|schema:isPartOf ?newerPartOf . }
+          })
+  bind(coalesce(?Author, <http://purl.org/nanopub/temp/none>) as ?AuthorSafe)
+  optional {
+    graph ?a { ?_term_iri rdfs:label ?Label }
+    bind(if(langMatches(lang(?Label), \"en\"), 0, if(lang(?Label) = \"\", 1, 2)) as ?labelRank)
+    filter not exists {
+      graph ?a { ?_term_iri rdfs:label ?otherLabel }
+      bind(if(langMatches(lang(?otherLabel), \"en\"), 0, if(lang(?otherLabel) = \"\", 1, 2)) as ?otherRank)
+      filter(?otherRank < ?labelRank || (?otherRank = ?labelRank &&
+             concat(str(?otherLabel), \"@\", lang(?otherLabel)) < concat(str(?Label), \"@\", lang(?Label))))
+    }
+  }
+  optional { graph ?pi { ?np skos:changeNote ?noteRaw } }
+  bind(replace(coalesce(?noteRaw, \"\"), \"\\r\", \"\") as ?noteNoCr)
+  bind(if(contains(?noteNoCr, \"\\n\"), strbefore(?noteNoCr, \"\\n\"), ?noteNoCr) as ?firstLine)
+  bind(substr(?firstLine, 1, 50) as ?Change_note)
+  bind(concat(str(?Date), \">\", str(?np)) = coalesce(?maxCurrent, \"\") as ?isCurrent)
+  bind(if(?isCurrent, str(?np), \"\") as ?override_target)
+  optional { graph ?pi { ?np nt:wasCreatedFromTemplate ?templateRaw . } }
+  bind(if(?isCurrent, coalesce(str(?templateRaw), \"\"), \"\") as ?override_template)
+  bind(exists { graph npa:graph { ?sInv npx:invalidates ?np ; npx:supersedes ?np ; npa:hasValidSignatureForPublicKeyHash ?pubkeyhash . } } as ?isSuperseded)
+  bind(exists { graph npa:graph { ?rInv npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash ?pubkeyhash . filter not exists { ?rInv npx:supersedes ?np } } } as ?isRetracted)
+  bind(replace(concat(
+    if(?isCurrent, \"✓ current\\n\", \"\"),
+    if(?isRetracted, \"retracted\\n\", if(?isSuperseded, \"superseded\\n\", \"\")),
+    if(exists { graph ?a { ?_term_iri a owl:DeprecatedClass } } || exists { graph ?a { ?_term_iri a owl:DeprecatedProperty } }, \"deprecated\\n\", \"\"),
+    if(exists { graph ?a { ?_term_iri a gen:WithdrawnTerm } }, \"withdrawn\\n\", \"\"),
+    if(exists { graph npa:graph { ?np npx:hasNanopubType npx:ExampleNanopub } }, \"example\\n\", \"\")
+  ), \"\\n$\", \"\") as ?Status_multi)
+  optional {
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      graph npa:graph { <http://purl.org/nanopub/admin/thisRepo> npa:hasCurrentSpaceState ?nStateG . }
+      graph ?nStateG { ?AuthorSafe foaf:name ?Author_label . }
+    }
+  }
+  bind(\"^\" as ?np_label)
+}
+order by desc(?Date)
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-11T14:47:31.884+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-member-term-version-history;
+    npx:supersedes <https://w3id.org/np/RAFY3pDO0qUd04Eez_LDx4unQwvPOzYg5vJtwwCpqACTk>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "bVTZ59j5z9TJuRti12ZOoLMuYlUDUupWgVSrafK/A8Ks+u3EpNwMp6jvh8YQo0Yse8cO89KzPkzrgzuitBOLa42f7z+0LHgJ4IZeNssseydd7pXgjwTAes/Gq05UYW+NhIuwpOjn35bJs+bZ1NKwv5r37NrW38mogpKJJZ/P1gQ=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

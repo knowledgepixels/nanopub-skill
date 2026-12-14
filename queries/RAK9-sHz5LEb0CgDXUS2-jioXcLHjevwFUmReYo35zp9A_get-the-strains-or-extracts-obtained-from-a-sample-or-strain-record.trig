@@ -1,0 +1,105 @@
+@prefix this: <https://w3id.org/np/RAK9-sHz5LEb0CgDXUS2-jioXcLHjevwFUmReYo35zp9A> .
+@prefix sub: <https://w3id.org/np/RAK9-sHz5LEb0CgDXUS2-jioXcLHjevwFUmReYo35zp9A/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-records-obtained-from-source-record a grlc:grlc-query;
+    dct:description "Given a sample or strain record (?_record_iri, target field 'record'), this query lists the records that current nanopublications describe as obtained from it (sio:SIO_000628, whether the reference names the record or its nanopublication), such as the strains isolated from a sample or the extracts made from a strain: the record, its kind, its taxon, who published it and when. Example nanopublications and those invalidated by their own key are left out.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the strains or extracts obtained from a sample or strain record";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix skos: <http://www.w3.org/2004/02/skos/core#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix obo: <http://purl.obolibrary.org/obo/>
+prefix sio: <http://semanticscience.org/resource/>
+prefix schema: <https://schema.org/>
+prefix biolink: <https://w3id.org/biolink/vocab/>
+prefix nyon: <https://w3id.org/def/nyon#>
+prefix dwciri: <http://rs.tdwg.org/dwc/iri/>
+prefix biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+prefix bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+
+select ?record ?record_label ?kind ?taxon ?taxon_label ?by ?date ?np ('^' as ?np_label)
+where {
+  {
+    select ?rec1 ?np1 ?a1 ?i1 ?l1 where {
+      graph npa:graph { ?ref1 npx:introduces? ?_record_iri . }
+      graph ?a1 { ?rec1 sio:SIO_000628 ?ref1 . }
+      graph npa:graph {
+        ?np1 np:hasAssertion ?a1 ;
+          npx:introduces ?rec1 ;
+          npa:hasValidSignatureForPublicKeyHash ?key1 ;
+          np:hasPublicationInfo ?i1 ;
+          rdfs:label ?l1 .
+        filter not exists { ?inv1 npx:invalidates ?np1 ; npa:hasValidSignatureForPublicKeyHash ?key1 . }
+      }
+    }
+  }
+  filter not exists { graph npa:graph { ?np1 npx:hasNanopubType npx:ExampleNanopub . } }
+  graph npa:graph { ?np1 dct:creator ?by ; dct:created ?created . }
+  optional { graph ?a1 { ?rec1 a ?t1 . } }
+  optional {
+    graph ?a1 { ?rec1 biodiv:hasTaxonName ?taxon . }
+    optional { graph ?i1 { ?taxon nt:hasLabelFromApi ?taxon_label . } }
+  }
+  bind(?rec1 as ?record)
+  bind(replace(replace(replace(replace(?l1,
+        \"^Sampling from (.*?)( with sample ID .*)?$\", \"sample from $1\"),
+        \"^Describing a microorganism with strain ID (.*) of taxon .*$\", \"strain $1\"),
+        \"^Describing a microorganism of taxon (.*)$\", \"strain of $1\"),
+        \"^Extracting .* with ID (.*)$\", \"extract $1\") as ?record_label)
+  bind(if(?t1 = obo:NCIT_C82948, \"extract\", if(?t1 in (obo:NCIT_C14329, bo:Microorganism), \"microorganism strain\", if(?t1 = bo:Sample, \"sample\", \"record\"))) as ?kind)
+  bind(str(?created) as ?date)
+  bind(?np1 as ?np)
+}
+order by ?record_label
+""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T13:22:23.018+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-records-obtained-from-source-record;
+    rdfs:label "Get the strains or extracts obtained from a sample or strain record";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "r0GOk6GQfIIH7E2D4+mtASXCiVXnzP7//JxiFjEuDfWB6pHYnH19Iwtj8WlCQ9r9yGFJFX8HAWQ97d2JWWiC+98x+OJeRE8O+uOKvaBbWjUO3/4s9UaxJcFl7WwpANsLThFDzehNwu530K0eYDn5fDqSSrV0daUqWgmnYRbJtFg=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

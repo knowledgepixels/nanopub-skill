@@ -1,0 +1,117 @@
+@prefix this: <https://w3id.org/np/RAZLM_E5HHK0zGSrlxLGmJfzGZ8-yOzMCZPCxgD_9aoh4> .
+@prefix sub: <https://w3id.org/np/RAZLM_E5HHK0zGSrlxLGmJfzGZ8-yOzMCZPCxgD_9aoh4/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix sio: <http://semanticscience.org/resource/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sio:SIO_000628 rdfs:label "refers to" .
+  
+  sio:SIO_000983 rdfs:label "gene-disease association" .
+  
+  sio:SIO_001120 rdfs:label "therapeutic gene-disease association" .
+  
+  sio:SIO_001121 rdfs:label "gene-disease biomarker association" .
+  
+  sio:SIO_001122 rdfs:label "gene-disease association linked with genetic variation" .
+  
+  sio:SIO_001123 rdfs:label "gene-disease association linked with altered gene expression" .
+  
+  sio:SIO_001342 rdfs:label "gene-disease association linked with modifying mutation" .
+  
+  sio:SIO_001343 rdfs:label "gene-disease association linked with susceptibility mutation" .
+  
+  sio:SIO_001344 rdfs:label "gene-disease association linked with germline causal mutation" .
+  
+  sio:SIO_001345 rdfs:label "gene-disease association linked with somatic causal mutation" .
+  
+  sio:SIO_001347 rdfs:label "gene-disease association linked with germline modifying mutation" .
+  
+  sio:SIO_001348 rdfs:label "fusion gene-disease association" .
+  
+  sio:SIO_001349 rdfs:label "gene-disease association linked with chromosomal rearrangement" .
+  
+  rdf:type rdfs:label "is a" .
+  
+  sub:association a nt:IntroducedResource, nt:UriPlaceholder;
+    rdfs:label "ID of the association, e.g. DGN25b4439b0ee8b4544baf054675f59629";
+    nt:hasPrefix "http://rdf.disgenet.org/resource/gda/";
+    nt:hasPrefixLabel "dgn-gda:" .
+  
+  sub:disease a nt:ExternalUriPlaceholder;
+    rdfs:label "disease, e.g. http://linkedlifedata.com/resource/umls/id/C0017636";
+    nt:hasRegex "http://linkedlifedata[.]com/resource/umls/id/C[0-9]+" .
+  
+  sub:gene a nt:ExternalUriPlaceholder;
+    rdfs:label "gene, e.g. http://identifiers.org/ncbigene/1";
+    nt:hasRegex "http://identifiers[.]org/ncbigene/[0-9]+" .
+  
+  sub:st1 rdf:object sub:type;
+    rdf:predicate rdf:type;
+    rdf:subject sub:association .
+  
+  sub:st2 rdf:object sub:gene;
+    rdf:predicate sio:SIO_000628;
+    rdf:subject sub:association .
+  
+  sub:st3 rdf:object sub:disease;
+    rdf:predicate sio:SIO_000628;
+    rdf:subject sub:association .
+  
+  sub:templateVersion a nt:AssertionTemplate;
+    dct:description "A gene-disease association of the DisGeNET dataset: an association of one of twelve types that refers to a gene (NCBI Gene) and to a disease (UMLS concept).";
+    dct:isVersionOf sub:template;
+    rdfs:label "DisGeNET gene-disease association";
+    gen:governedBy <https://w3id.org/spaces/disgenet>;
+    nt:hasStatement sub:st1, sub:st2, sub:st3;
+    nt:hasTag "DisGeNET";
+    nt:hasTargetNanopubType sio:SIO_000983 .
+  
+  sub:type a nt:RestrictedChoicePlaceholder;
+    rdfs:label "type of the association";
+    nt:possibleValue sio:SIO_000983, sio:SIO_001120, sio:SIO_001121, sio:SIO_001122, sio:SIO_001123,
+      sio:SIO_001342, sio:SIO_001343, sio:SIO_001344, sio:SIO_001345, sio:SIO_001347, sio:SIO_001348,
+      sio:SIO_001349 .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-09T14:39:38.211+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:templateVersion;
+    npx:introduces sub:template;
+    rdfs:label "DisGeNET gene-disease association";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAgeON_vGgJCt5E4DPMi0eOPaGwNv9tbfFTRZtBwdQL0w/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "gKE7bAjCv6JCoplkbjBnarDd3kFcZypwS/zK/5Y/lRoSHSGWAi6cWMluu6GRDih+18h8Ni5ZWj8FyVlTDzLRQQoAWvndfzL6hCjsccCKicvM67LBZL7EmeBM04i/TYookoGdOc914a3juirDmv/RrHy7Ush2+bNCYQhbwNHL6ck=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

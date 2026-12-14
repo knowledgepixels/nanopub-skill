@@ -1,0 +1,169 @@
+@prefix this: <https://w3id.org/np/RAZy6YrWzLYkZ2NzoIXNU7i_Y1oqLpYLCFCROGxaZVq_w> .
+@prefix sub: <https://w3id.org/np/RAZy6YrWzLYkZ2NzoIXNU7i_Y1oqLpYLCFCROGxaZVq_w/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  <http://purl.allotrope.org/ontologies/property#AFX_0000940> rdfs:label "is composed of" .
+  
+  <http://purl.obolibrary.org/obo/NCIT_C82948> rdfs:label "Extract" .
+  
+  <http://semanticscience.org/resource/SIO_000628> rdfs:label "refers to nanopublication" .
+  
+  <http://snomed.info/id/363703001> rdfs:label "is created with intent" .
+  
+  rdf:type rdfs:label "is an instance of" .
+  
+  rdfs:comment rdfs:label "has free-text comment" .
+  
+  rdfs:label rdfs:label "is labeled with the identifier" .
+  
+  rdfs:seeAlso rdfs:label "is also characterized by" .
+  
+  <https://w3id.org/biolink/vocab/timepoint> rdfs:label "is created at timepoint (XSD DateTime format)" .
+  
+  sub:comment a nt:LongLiteralPlaceholder;
+    rdfs:label "Specify information that was not captured by any other field" .
+  
+  sub:extract a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "This extract" .
+  
+  sub:extractDate a nt:LiteralPlaceholder;
+    rdfs:label "enter timepoint (e.g. '2026-03-30T22:17:11Z')";
+    nt:hasRegex "-?([1-9]\\d\\d\\d+|0\\d\\d\\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T(([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?|24:00:00(\\.0+)?)(Z|[+-](0\\d|1[0-4]):[0-5]\\d)?" .
+  
+  sub:extractID a nt:LiteralPlaceholder;
+    rdfs:label "specify the extract identifier" .
+  
+  sub:extractIntent a nt:GuidedChoicePlaceholder;
+    rdfs:label "intent for extract creation (EFO ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=efo&q=" .
+  
+  sub:extractKind a nt:GuidedChoicePlaceholder;
+    rdfs:label "material the extract is composed of (NCIT ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=ncit&q=" .
+  
+  sub:extractLink a nt:UriPlaceholder;
+    rdfs:label "specify URL to data repository containing extract description" .
+  
+  sub:extractProtocol a nt:UriPlaceholder;
+    rdfs:label "specify the URL of the extraction protocol" .
+  
+  sub:extractStorage a nt:GuidedChoicePlaceholder;
+    rdfs:label "specify the storage condition (NCIT ontology)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=ncit&q=" .
+  
+  sub:gr0-st0 rdf:object <http://purl.obolibrary.org/obo/NCIT_C82948>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st1 rdf:object sub:extractKind;
+    rdf:predicate <http://purl.allotrope.org/ontologies/property#AFX_0000940>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st2 a nt:RepeatableStatement;
+    rdf:object sub:extractIntent;
+    rdf:predicate <http://snomed.info/id/363703001>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st3 a nt:OptionalStatement;
+    rdf:object sub:extractProtocol;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasProtocol>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st4 rdf:object sub:referenceNanopub;
+    rdf:predicate <http://semanticscience.org/resource/SIO_000628>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st5 rdf:object sub:extractDate;
+    rdf:predicate <https://w3id.org/biolink/vocab/timepoint>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st6 a nt:RepeatableStatement;
+    rdf:object sub:extractStorage;
+    rdf:predicate <https://w3id.org/spaces/biodiversity/r/ontology/hasStorageCondition>;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st7 a nt:OptionalStatement, nt:RepeatableStatement;
+    rdf:object sub:extractLink;
+    rdf:predicate rdfs:seeAlso;
+    rdf:subject sub:extract .
+  
+  sub:gr0-st8 a nt:RepeatableStatement;
+    rdf:object sub:extractID;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:extract .
+  
+  sub:gr5-st0 a nt:OptionalStatement;
+    rdf:object sub:comment;
+    rdf:predicate rdfs:comment;
+    rdf:subject nt:ASSERTION .
+  
+  sub:referenceNanopub a nt:GuidedChoicePlaceholder;
+    rdfs:label "nanopub describing material (sample or microorganism)";
+    nt:possibleValuesFromApi "http://purl.org/nanopub/api/find_signed_things?type=http://purl.obolibrary.org/obo/NCIT_C14329",
+      "http://purl.org/nanopub/api/find_signed_things?type=https://w3id.org/spaces/biodiversity/r/ontology/Sample" .
+  
+  sub:template a nt:AssertionTemplate;
+    dct:description "Describes the preparation of an extract from organic or inorganic material, e.g. extraction of metagenomic DNA for metagenomic DNA sequencing.";
+    dct:isVersionOf <https://w3id.org/np/RAgnAJHYmF1Bdpoz_MaOs94cRf_-vgFrcRZUQfETs5Jtk/templateKind>;
+    rdfs:label "Describing an extract";
+    gen:governedBy <https://w3id.org/spaces/zdouclab>;
+    nt:hasNanopubLabelPattern "Extracting ${extractKind} for ${extractIntent} with ID ${extractID}";
+    nt:hasStatement sub:gr0-st0, sub:gr0-st1, sub:gr0-st2, sub:gr0-st3, sub:gr0-st4, sub:gr0-st5,
+      sub:gr0-st6, sub:gr0-st7, sub:gr0-st8, sub:gr5-st0;
+    nt:hasTag "naturalProducts" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasProtocol> rdfs:label "is created following protocol" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/hasStorageCondition> rdfs:label "has storage condition" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-6534-6609 .
+}
+
+sub:pubinfo {
+  orcid:0000-0001-6534-6609 foaf:name "Mitja M. Zdouc" .
+  
+  this: dct:created "2026-12-07T20:55:17.694Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0001-6534-6609;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:template;
+    npx:introduces <https://w3id.org/np/RAgnAJHYmF1Bdpoz_MaOs94cRf_-vgFrcRZUQfETs5Jtk/templateKind>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Describing an extract";
+    skos:changeNote "improved nanopub back-ref label";
+    prov:wasDerivedFrom <https://w3id.org/np/RAoi_hR9NW6se58igaLHRIRWFRNxXqKvazIA0cUhlj9vY>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnj9AmTE2Q7RxppglmQDLGezpd8yHXSVP7AqgUhyZ36SjaTCdhOlYhCIapxtat5RBYFjIQ5OreKs7GRf29kXtKqAsBR4skDZ10RviKdb52YvZEC+r1CsqOOuMCpG8fQhIWiD53PonxeeyjL9RXWFh1n4lGQ+Bo8qhIQQKgjEHnpwOgb+rLSg1V/K0j6DDW21ScOC1w1FGn+rgf2U3f0jnr9/EL8wV6uhUsRmVyPQF5YqoYsu1e10cxoXO3A63BZFg6GYeUWBenxlSo/8ZIM0Q/mk3Rt6W46aj9srX9o6KyQotN1Hux6QkgtG6usCaQEHr0g37Ip6NMPScT/rTfu3fZwIDAQAB";
+    npx:hasSignature "Bioo+TumVD2jWGu+1ngwaEBG2yO1o955wv5n/kepCUM268QMZtr46uhVpUUC7s4h+SE8R8YckrGLk76Zv8KFiRp1fhCCh+KQjLGiRxN8NKyuYJZv8OTLXi7NZaQUNuxHpmYZ6EODTmm2+tHbLNqyYY60rH+sS/Uh4w0NnvOoKyCIPQkNHB3YMj0cXuGfc3aHe6pRKFlYNc9eyPbJxAHEpfZGCVYWvSS1PYEtdUqYl1X2zyJEHa3S7ShKkO03aX7fv8giGQKbidfH3yJ4e9XrAcUzXfBq90uLVIBL6qpW/QzhIiNSzp8wGb2FG/e35WtTCIpOIGTc/lJ8z+xzeCYdCQ==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0001-6534-6609 .
+  
+  <https://w3id.org/spaces/zdouclab> nt:hasLabelFromApi "ZdoucLab" .
+}
+

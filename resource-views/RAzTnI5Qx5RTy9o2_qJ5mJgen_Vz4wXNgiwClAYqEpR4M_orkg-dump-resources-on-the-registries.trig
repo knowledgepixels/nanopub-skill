@@ -1,0 +1,58 @@
+@prefix this: <https://w3id.org/np/RAzTnI5Qx5RTy9o2_qJ5mJgen_Vz4wXNgiwClAYqEpR4M> .
+@prefix sub: <https://w3id.org/np/RAzTnI5Qx5RTy9o2_qJ5mJgen_Vz4wXNgiwClAYqEpR4M/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:viewVersion a gen:ResourceView, gen:TabularView;
+    dct:description "The ORKG resources whose nanopublications the registries hold; the others are in the read-only store.";
+    dct:isVersionOf sub:orkg-dump-resources-view;
+    dct:title "🗂️ Resources on the registries";
+    rdfs:label "ORKG dump resources on the registries";
+    gen:appliesToInstancesOf gen:Space;
+    gen:governedBy <https://w3id.org/spaces/orkg-dump>;
+    gen:hasPageSize "20";
+    gen:hasStructuralPosition "4.2.orkg-dump-resources";
+    gen:hasViewQuery <https://w3id.org/np/RAr8y-EtilaF_vWfFHyDOodUoqdtdbyR1UDnBmh3uVJD0/get-orkg-dump-resources>;
+    gen:hasViewQueryTargetField "resource" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-11T16:41:45.775+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:viewVersion;
+    npx:introduces sub:orkg-dump-resources-view;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAUjRuAqit4GDeQ71wPBAobvYeh09iSCn4L2p0EANmj_M/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "Pjt4pSA1L/dj8aFMBaicez5eqXa04KFeI6dYeLDDu49L/cUwZpAI7wakplEp9oeaEHI9J1ZR83lGe8o7ReufovUNBpPWngXY0qvap38e+Zv2T/EAL5KZPWEpe8NFEHLMjs/3aLx5FX1Ujbo5Ts3Jw/pLciDtvXJqJXM300yMi8k=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

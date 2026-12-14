@@ -1,0 +1,90 @@
+@prefix this: <https://w3id.org/np/RAj9XAP38OOtMiIjZ3dA19TZGE2-fhwwBVryjTIvDqTkY> .
+@prefix sub: <https://w3id.org/np/RAj9XAP38OOtMiIjZ3dA19TZGE2-fhwwBVryjTIvDqTkY/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix grlc: <https://w3id.org/kpxl/grlc/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:list-other-maintained-resources a grlc:grlc-query;
+    dct:description "Lists the maintained resources of a given space (from the validated space state of the spaces repository), leaving out those that the space's listings of maintained views, templates and vocabularies cover: resources whose declaration types them as an assertion, provenance or publication info template, an OWL ontology (owl:Ontology) or a SKOS concept scheme (skos:ConceptScheme, in both the 2004/02/skos/core and the legacy 2008/05/skos namespace), and resources that a version of a resource view or of a template names with dct:isVersionOf (views are listed without a type of their own). Each row has the resource, its label from a declaration that is not invalidated, and a link to the nanopublication declaring it maintained by the space. Ordered alphabetically by label. Runs on the full repo, which holds the view and template versions, and reads the space state through a single federated call to the spaces repo.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "List the maintained resources of a space other than views, templates and vocabularies";
+    grlc:endpoint <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    grlc:sparql """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix dct: <http://purl.org/dc/terms/>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix nt: <https://w3id.org/np/o/ntemplate/>
+prefix gen: <https://w3id.org/kpxl/gen/terms/>
+
+select ?resource ?resource_label ?np (\"^\" as ?np_label) where {
+  {
+    # The maintained resources of the space (validated space state), labelled from declarations that
+    # are not invalidated. Resources declared as a vocabulary or a template are left out here.
+    service <https://w3id.org/np/l/nanopub-query-1.1/repo/spaces> {
+      select ?resource (coalesce(min(if(lang(?label) = \"\", ?label, ?nolabel)), min(?label)) as ?resource_label) (sample(?viaNp) as ?np) where {
+        values ?_space_multi_iri {}
+        graph npa:graph { npa:thisRepo npa:hasCurrentSpaceState ?g . }
+        graph ?g { ?_space_multi_iri npa:hasMaintainedResource ?resource . }
+        graph ?ag { ?resource a gen:MaintainedResource ; rdfs:label ?label . }
+        graph npa:graph {
+          ?defNp np:hasAssertion ?ag ; npa:hasValidSignatureForPublicKey ?pubkey .
+          filter not exists { ?inv npx:invalidates ?defNp ; npa:hasValidSignatureForPublicKey ?pubkey . }
+        }
+        filter not exists {
+          graph ?tg { ?resource a gen:MaintainedResource , ?excludedType . }
+          filter(?excludedType in (owl:Ontology, <http://www.w3.org/2004/02/skos/core#ConceptScheme>, <http://www.w3.org/2008/05/skos#ConceptScheme>,
+                                   nt:AssertionTemplate, nt:ProvenanceTemplate, nt:PubinfoTemplate))
+        }
+        optional { graph npa:spacesGraph { ?d a npa:MaintainedResourceDeclaration ; npa:resourceIri ?resource ; npa:maintainerSpace ?_space_multi_iri ; npa:viaNanopub ?viaNp } }
+      } group by ?resource
+    }
+  }
+  # Views and templates: resources that versions of a view or a template are a version of.
+  filter not exists {
+    graph ?va { ?version dct:isVersionOf ?resource ; a ?versionType . }
+    filter(?versionType in (gen:ResourceView, nt:AssertionTemplate, nt:ProvenanceTemplate, nt:PubinfoTemplate))
+  }
+} order by lcase(str(?resource_label))""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-14T08:40:44.354+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:list-other-maintained-resources;
+    rdfs:label "List the maintained resources of a space other than views, templates and vocabularies";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RA-N4_kFxcruvBTlo1yJv29E4SLOXsx5KO_th69PprMrA>,
+      <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "KhWNJWxohSyTMmUdAcuvncSPw5Zv2WMJHj+U+Fs6dwGn8kybImbwTg/Zubl2LRaEnH1MxKijvUl/mVbJAmTCFWEjwQ59h73UpSQ5uc5fsSWb3At/Drz9K7ddyrwJgGQA31UrFsh67tFmKwZH3PcurcFnYZWIYP7orPK1qhyqfSk=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

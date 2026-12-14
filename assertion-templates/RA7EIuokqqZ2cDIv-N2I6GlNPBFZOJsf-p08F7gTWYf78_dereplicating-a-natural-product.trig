@@ -1,0 +1,234 @@
+@prefix this: <https://w3id.org/np/RA7EIuokqqZ2cDIv-N2I6GlNPBFZOJsf-p08F7gTWYf78> .
+@prefix sub: <https://w3id.org/np/RA7EIuokqqZ2cDIv-N2I6GlNPBFZOJsf-p08F7gTWYf78/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  <http://purl.obolibrary.org/obo/CHEBI_26619> rdfs:label "Natural Product" .
+  
+  <http://purl.obolibrary.org/obo/MS_1002896> rdfs:label "compound identification confidence level (CAWG/MSI)" .
+  
+  <http://purl.obolibrary.org/obo/RO_0001000> rdfs:label "derives from" .
+  
+  <http://purl.obolibrary.org/obo/SEPIO_0000167> rdfs:label "has annotation confidence level" .
+  
+  <http://rs.tdwg.org/dwc/iri/inCollection> rdfs:label "refers to evidence in collection" .
+  
+  <http://semanticscience.org/resource/SIO_000628> rdfs:label "refers to nanopublication" .
+  
+  rdf:type rdfs:label "is an instance of" .
+  
+  rdfs:comment rdfs:label "has free-text comment" .
+  
+  rdfs:label rdfs:label "is annotated as" .
+  
+  <http://www.w3.org/2002/07/owl#sameAs> rdfs:label "is the same as" .
+  
+  <https://w3id.org/def/nyon#hasEvidence> rdfs:label "has annotation evidence" .
+  
+  <https://w3id.org/kpxl/biodiv/terms/hasTaxonName> rdfs:label "belongs to taxon" .
+  
+  sub:annotationConfidence a nt:LocalResource;
+    rdfs:label "an annotation confidence" .
+  
+  sub:annotationEvidence a nt:LocalResource;
+    rdfs:label "an annotation evidence" .
+  
+  sub:comment a nt:LongLiteralPlaceholder;
+    rdfs:label "Specify additional information (use this field sparingly)." .
+  
+  sub:confidenceLevel a nt:RestrictedChoicePlaceholder;
+    rdfs:label "Specify MSI CAWG confidence level of annotation";
+    nt:possibleValue <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel0CAWG>,
+      <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel1CAWG>, <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel2CAWG>,
+      <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel3CAWG> .
+  
+  sub:evidenceKind a nt:GuidedChoicePlaceholder;
+    rdfs:label "dereplication evidence (ECO and MSI ontologies)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=eco&q=", "https://www.ebi.ac.uk/ols/api/select?ontology=msio&q=" .
+  
+  sub:evidenceLink a nt:UriPlaceholder;
+    rdfs:label "URL of evidence resource (MS/MS, NRM... in GNPS, NP-MRD...)" .
+  
+  sub:gr0-st0 rdf:object <http://purl.obolibrary.org/obo/CHEBI_26619>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:molecule .
+  
+  sub:gr0-st1 rdf:object sub:moleculeID;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:molecule .
+  
+  sub:gr0-st2 a nt:OptionalStatement;
+    dct:description "Use this field to specify a molecule (by URL) that is only defined by its class. Recommended resources are <a href=\"https://www.npatlas.org/\">NPAtlas</a> and <a href=\"https://pubchem.ncbi.nlm.nih.gov/\">PubChem</a>.";
+    rdf:object sub:moleculeLink;
+    rdf:predicate <http://www.w3.org/2002/07/owl#sameAs>;
+    rdf:subject sub:molecule .
+  
+  sub:gr1 a nt:GroupedStatement, nt:RepeatableStatement;
+    dct:description """Specify the type of evidence used to perform the dereplication (using the <a href=\"https://www.ebi.ac.uk/ols4/ontologies/eco\">ECO</a> and <a href=\"https://www.ebi.ac.uk/ols4/ontologies/msio\">MSIO</a> ontologies). Commonly used types of evidence are: 
+<ul>
+<li><a href=\"http://purl.obolibrary.org/obo/chebi/monoisotopicmass\">Monoisotopic mass</a></li>
+<li><a href=\"http://purl.obolibrary.org/obo/CHMO_0000575\">MS/MS</a></li>
+<li><a href=\"http://purl.obolibrary.org/obo/MSIO_0000190\">Retention time comparison</a></li>
+<li><a href=\"http://purl.obolibrary.org/obo/MSIO_0000059\">(Biosynthetic) pathway</a></li>
+<li><a href=\"http://purl.obolibrary.org/obo/ECO_0006163\">NMR</a></li>
+<li><a href=\"
+http://purl.obolibrary.org/obo/ECO_0001823\">X-ray crystallography</a></li>
+</ul>""";
+    nt:hasStatement sub:gr1-st0, sub:gr1-st1, sub:gr1-st2 .
+  
+  sub:gr1-st0 rdf:object sub:annotationEvidence;
+    rdf:predicate <https://w3id.org/def/nyon#hasEvidence>;
+    rdf:subject sub:molecule .
+  
+  sub:gr1-st1 rdf:object sub:evidenceKind;
+    rdf:predicate rdf:type;
+    rdf:subject sub:annotationEvidence .
+  
+  sub:gr1-st2 a nt:OptionalStatement;
+    rdf:object sub:evidenceLink;
+    rdf:predicate <http://rs.tdwg.org/dwc/iri/inCollection>;
+    rdf:subject sub:annotationEvidence .
+  
+  sub:gr2-st0 dct:description "Specify the Metabolomics Standards Initiative (MSI) Chemical Analysis Working Group (CAWG) annotation confidence level (see also <a href=\"https://doi.org/10.3390/metabo8020031\">Blaženović et al.</a>)";
+    rdf:object sub:annotationConfidence;
+    rdf:predicate <http://purl.obolibrary.org/obo/SEPIO_0000167>;
+    rdf:subject sub:molecule .
+  
+  sub:gr2-st1 rdf:object <http://purl.obolibrary.org/obo/MS_1002896>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:annotationConfidence .
+  
+  sub:gr2-st2 rdf:object sub:confidenceLevel;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:annotationConfidence .
+  
+  sub:gr3-st0 dct:description "Links the molecule to a source from which it was derived, e.g. <a href=\"https://w3id.org/np/RAgnAJHYmF1Bdpoz_MaOs94cRf_-vgFrcRZUQfETs5Jtk/templateKind\">an extract</a>, <a href=\"https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind\">a microorganism</a>, or <a href=\"https://w3id.org/np/RAgCh57tYtg-fTQeVwGwRGETodFYIjaY9KuXGRcSM1NPw/templateKind\">a sample</a>";
+    rdf:object sub:source;
+    rdf:predicate <http://purl.obolibrary.org/obo/RO_0001000>;
+    rdf:subject sub:molecule .
+  
+  sub:gr3-st1 a nt:OptionalStatement;
+    rdf:object sub:taxonName;
+    rdf:predicate <https://w3id.org/kpxl/biodiv/terms/hasTaxonName>;
+    rdf:subject sub:source .
+  
+  sub:gr3-st2 rdf:object sub:sourceKind;
+    rdf:predicate rdf:type;
+    rdf:subject sub:source .
+  
+  sub:gr3-st3 a nt:RepeatableStatement;
+    rdf:object sub:refNanopub;
+    rdf:predicate <http://semanticscience.org/resource/SIO_000628>;
+    rdf:subject sub:source .
+  
+  sub:gr5-st0 a nt:OptionalStatement;
+    dct:description "Specify any essential information that could not be described by the other fields.";
+    rdf:object sub:comment;
+    rdf:predicate rdfs:comment;
+    rdf:subject nt:ASSERTION .
+  
+  sub:molecule a nt:IntroducedResource, nt:LocalResource;
+    rdfs:label "this molecule" .
+  
+  sub:moleculeID a nt:GuidedChoicePlaceholder;
+    rdfs:label "molecule (using Wikidata ontology lookup)";
+    nt:possibleValuesFromApi "https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en&format=json&limit=5&search=" .
+  
+  sub:moleculeLink a nt:UriPlaceholder;
+    rdfs:label "specify the URL linking to the molecule" .
+  
+  sub:refNanopub a nt:GuidedChoicePlaceholder;
+    rdfs:label "nanopublication of source (sample, extract, microbe, ...)";
+    nt:possibleValuesFromApi "http://purl.org/nanopub/api/find_signed_things?type=http://purl.obolibrary.org/obo/NCIT_C14329",
+      "http://purl.org/nanopub/api/find_signed_things?type=http://purl.obolibrary.org/obo/NCIT_C82948",
+      "http://purl.org/nanopub/api/find_signed_things?type=https://w3id.org/spaces/biodiversity/r/ontology/Sample" .
+  
+  sub:source a nt:LocalResource;
+    rdfs:label "a source" .
+  
+  sub:sourceKind a nt:GuidedChoicePlaceholder;
+    rdfs:label "type of source (NCIT and ENVO ontologies)";
+    nt:possibleValuesFromApi "https://www.ebi.ac.uk/ols/api/select?ontology=envo&q=",
+      "https://www.ebi.ac.uk/ols/api/select?ontology=ncit&q=" .
+  
+  sub:taxonName a nt:GuidedChoicePlaceholder;
+    rdfs:label "taxon from checklistbank or Wikidata";
+    nt:possibleValuesFromApi "https://vodex.petapico.org/nidx/query?rows=100&q=label:",
+      "https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en&format=json&limit=5&search=" .
+  
+  sub:template a nt:AssertionTemplate;
+    dct:description "Describes a dereplicated natural product with or without defined source organism.";
+    dct:isVersionOf <https://w3id.org/np/RAIarH93VmLikE1JU6Esg5z2E80ClLsq5-7d4xt3KEYSQ/templateKind>;
+    rdfs:label "Dereplicating a natural product";
+    gen:governedBy <https://w3id.org/spaces/nps4nps>;
+    nt:hasNanopubLabelPattern "Dereplicated ${moleculeID} for ${taxonName}${sourceKind}";
+    nt:hasStatement sub:gr0-st0, sub:gr0-st1, sub:gr0-st2, sub:gr1, sub:gr1-st0, sub:gr1-st1,
+      sub:gr1-st2, sub:gr2-st0, sub:gr2-st1, sub:gr2-st2, sub:gr3-st0, sub:gr3-st1, sub:gr3-st2,
+      sub:gr3-st3, sub:gr5-st0;
+    nt:hasTag "naturalProducts" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel0CAWG> rdfs:label
+      "level 0 (CAWG/MSI)" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel1CAWG> rdfs:label
+      "level 1 (CAWG/MSI)" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel2CAWG> rdfs:label
+      "level 2 (CAWG/MSI)" .
+  
+  <https://w3id.org/spaces/biodiversity/r/ontology/annotationLevel3CAWG> rdfs:label
+      "level 3 (CAWG/MSI)" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-6534-6609 .
+}
+
+sub:pubinfo {
+  orcid:0000-0001-6534-6609 foaf:name "Mitja M. Zdouc" .
+  
+  this: dct:created "2026-12-11T10:29:58.666Z"^^xsd:dateTime;
+    dct:creator orcid:0000-0001-6534-6609;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:template;
+    npx:introduces <https://w3id.org/np/RAIarH93VmLikE1JU6Esg5z2E80ClLsq5-7d4xt3KEYSQ/templateKind>;
+    npx:supersedes <https://w3id.org/np/RAIw1mgoabxBWY526FUoxE2dbBO4P1jnVjlTFJAO_eTQ4>,
+      <https://w3id.org/np/RAOu7V3mTQ5Qm-sQwSUbp8EMhZmUBBsw3q9nQZWk96YeU>, <https://w3id.org/np/RAa11dVIADLlV7eXSp993rA5_rL8fLPsMxAmgI_gD2coA>,
+      <https://w3id.org/np/RAsJM06FORWvCM-O-KWHJC5b9lMshjvEPjkeDEU7zVAxI>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Dereplicating a natural product";
+    skos:changeNote "Moving governance to NPs4NPs space";
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAqbcgv_XWGrkQRtjpZgZ8MJsB0tB5hkBPw-enSyJAwEQ/templateVersion>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAsEoQ5QFfOrL2tyKa2QHSa9YT7EjeInw-35SXfVYFC8Y/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnj9AmTE2Q7RxppglmQDLGezpd8yHXSVP7AqgUhyZ36SjaTCdhOlYhCIapxtat5RBYFjIQ5OreKs7GRf29kXtKqAsBR4skDZ10RviKdb52YvZEC+r1CsqOOuMCpG8fQhIWiD53PonxeeyjL9RXWFh1n4lGQ+Bo8qhIQQKgjEHnpwOgb+rLSg1V/K0j6DDW21ScOC1w1FGn+rgf2U3f0jnr9/EL8wV6uhUsRmVyPQF5YqoYsu1e10cxoXO3A63BZFg6GYeUWBenxlSo/8ZIM0Q/mk3Rt6W46aj9srX9o6KyQotN1Hux6QkgtG6usCaQEHr0g37Ip6NMPScT/rTfu3fZwIDAQAB";
+    npx:hasSignature "fDrelZxQcvnQRCWtEzmakcFKfPK4EzXVnxv6GoaEOVqpp8WD9Lu2MKuIph5ybwi/UwGF9z2lHIHdCAz4kAgiyzU3TWLQGh7RpOzWdNuDX1DbOEPaJ8Pj0usgj+Nyqd8a1Vzoo8iGn+fyCa1LkoMx034v0vU9mxt4TLh3/Z2EtsaAehY+xi00oX1vLugJOHA1DFiFZYugLqrY3mEYlxY/6mb1ub7ejoCZmTyCzUIRAcrqlixc8QE2onFkrD69xIvdZFEOfghzjnm06XeV5zcbd6/xspv8XCdvsG2wN0BHmx5PksAcTc5OwmCZNccEhRzhV01Us1tr8MgqZVo8HVPZuw==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0001-6534-6609 .
+  
+  <https://w3id.org/spaces/nps4nps> nt:hasLabelFromApi "NPs4NPs: Nanopublications for Natural Products" .
+}
+

@@ -1,0 +1,73 @@
+@prefix this: <https://w3id.org/np/RAr8y-EtilaF_vWfFHyDOodUoqdtdbyR1UDnBmh3uVJD0> .
+@prefix sub: <https://w3id.org/np/RAr8y-EtilaF_vWfFHyDOodUoqdtdbyR1UDnBmh3uVJD0/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-orkg-dump-resources a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "Returns the nanopublications of the ORKG Dump Bot that the registries hold: the ORKG resource each one introduces or describes, with its label, its class and the licence of the nanopublication.";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get the ORKG dump nanopublications on the registries";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/pubkey/cde9d949ab7d5f71e9913abeb3fa7076efc8ca435ca949947be8960882fd1829>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix dct: <http://purl.org/dc/terms/>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+select ?resource ?resource_label (group_concat(distinct ?cl; separator=\", \") as ?classes) ?license ?license_label ?np (\"^\" as ?np_label) where {
+  graph npa:graph {
+    ?np npa:hasValidSignatureForPublicKeyHash \"cde9d949ab7d5f71e9913abeb3fa7076efc8ca435ca949947be8960882fd1829\" ; np:hasAssertion ?a ; np:hasPublicationInfo ?i .
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKeyHash \"cde9d949ab7d5f71e9913abeb3fa7076efc8ca435ca949947be8960882fd1829\" . }
+  }
+  graph ?i { ?np npx:introduces|npx:describes ?resource ; rdfs:label ?resource_label ; dct:license ?license . }
+  filter(strstarts(str(?resource), \"http://orkg.org/orkg/\"))
+  optional {
+    graph ?a { ?resource a ?class . }
+    filter(?class != <http://orkg.org/orkg/class/Resource>)
+    optional { graph ?i { ?class rdfs:label ?class_label . } }
+    bind(coalesce(?class_label, strafter(str(?class), \"/class/\")) as ?cl)
+  }
+  bind(if(?license = <https://creativecommons.org/licenses/by-sa/4.0/>, \"CC BY-SA 4.0\", \"CC0 1.0\") as ?license_label)
+}
+group by ?resource ?resource_label ?license ?license_label ?np
+order by ?classes ?resource_label""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  orcid:0000-0002-1267-0234 foaf:name "Tobias Kuhn" .
+  
+  this: dct:created "2026-12-11T16:41:11.126+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-orkg-dump-resources;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "asoUXMwS62mGo5izKD929C2O2J0twLjzLaE14yjHATXmQZFKqy3c5I/9ZhMIyCIuJD3TTmuJIBWKGXKv4nKTjrPa16gbs3SxI64tMN2eZ5Pndv5tgGCUvVb/mrvtn/yrihB14gb4y/AYYCGXPkraZR6NvVTuhdx9ZPMYNth7GLQ=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

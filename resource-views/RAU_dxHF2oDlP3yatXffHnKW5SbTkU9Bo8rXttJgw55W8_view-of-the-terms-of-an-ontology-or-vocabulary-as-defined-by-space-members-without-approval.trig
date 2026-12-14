@@ -1,0 +1,87 @@
+@prefix this: <https://w3id.org/np/RAU_dxHF2oDlP3yatXffHnKW5SbTkU9Bo8rXttJgw55W8> .
+@prefix sub: <https://w3id.org/np/RAU_dxHF2oDlP3yatXffHnKW5SbTkU9Bo8rXttJgw55W8/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:01-add-class-action a gen:ViewResultAction;
+    rdfs:label "add class...";
+    gen:hasActionTemplate <https://w3id.org/np/RA6Oz3cAiH2ZJZmlNVi3P_RgT_ks67JDOWuNXKMNZ2QwQ>;
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "void";
+    gen:hasActionTemplateTargetField "vocabulary";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:02-add-property-action a gen:ViewResultAction;
+    rdfs:label "add property...";
+    gen:hasActionTemplate <https://w3id.org/np/RAa5Af5ThXZVOv5XNHNAUiTmhNahs54T_ohdWcTs2pc6s/template>;
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "void";
+    gen:hasActionTemplateTargetField "ontology";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:03-add-individual-action a gen:ViewResultAction;
+    rdfs:label "add individual...";
+    gen:hasActionTemplate <https://w3id.org/np/RAkHXd4oPfxdBF6CSy-0Zq7jEDB2OOYtGZJtUBP0_fnyg/template>;
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "void";
+    gen:hasActionTemplateTargetField "vocabulary";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:04-override-action a gen:ViewEntryAction;
+    rdfs:label "override...";
+    gen:hasActionTemplatePartField "void";
+    gen:hasActionTemplateQueryMapping "override_target:@override override_template:@template";
+    gen:hasActionTemplateTargetField "void";
+    gen:isVisibleTo gen:MemberRole .
+  
+  sub:viewVersion a gen:ResourceView, gen:TabularView;
+    dct:isVersionOf <https://w3id.org/np/RAdV3evPhzfcTLVJoqLd2sa-NSba8-2bRo1eQNYZIyssE/member-terms-view>;
+    dct:title "🔤 Terms";
+    rdfs:label "View of the terms of an ontology or vocabulary as defined by space members, without approval";
+    gen:appliesToInstancesOf gen:MaintainedResource;
+    gen:governedBy <https://w3id.org/spaces/knowledgepixels>;
+    gen:hasStructuralPosition "4.3.terms.5";
+    gen:hasViewAction sub:01-add-class-action, sub:02-add-property-action, sub:03-add-individual-action,
+      sub:04-override-action;
+    gen:hasViewQuery <https://w3id.org/np/RAhZFEFGf1jbtPxVsjY_U74FPZkX-70JjR9zhftu3YU8U/get-terms-of-an-ontology-from-space-members>;
+    gen:hasViewQueryTargetField "ontology" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0002-1267-0234 .
+}
+
+sub:pubinfo {
+  this: dct:created "2026-12-11T10:46:32.610+01:00"^^xsd:dateTime;
+    dct:creator orcid:0000-0002-1267-0234;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:viewVersion;
+    npx:introduces <https://w3id.org/np/RAdV3evPhzfcTLVJoqLd2sa-NSba8-2bRo1eQNYZIyssE/member-terms-view>;
+    npx:supersedes <https://w3id.org/np/RAdV3evPhzfcTLVJoqLd2sa-NSba8-2bRo1eQNYZIyssE>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>, <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAUjRuAqit4GDeQ71wPBAobvYeh09iSCn4L2p0EANmj_M/templateVersion> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwUtewGCpT5vIfXYE1bmf/Uqu1ojqnWdYxv+ySO80ul8Gu7m8KoyPAwuvaPj0lvPtHrg000qMmkxzKhYknEjq8v7EerxZNYp5B3/3+5ZpuWOYAs78UnQVjbHSmDdmryr4D4VvvNIiUmd0yxci47dTFUj4DvfHnGd6hVe5+goqdcwIDAQAB";
+    npx:hasSignature "Gn9dIa13RV8JgKueAN5o6B/+8ZDae7Ajb7BmAq+4pGqCJGrPTsSdaibnrIVMzLoCc6Lh5cMviCfBcKB3g0Do5EbaqJwZURisN6rhUbn7ZCiOE5ePrfgMHTDBDxPZeAOXRtjmpMxFeE2jV1rcPbIyH1kmHJCsolByauSkENKqqcU=";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0000-0002-1267-0234 .
+}
+

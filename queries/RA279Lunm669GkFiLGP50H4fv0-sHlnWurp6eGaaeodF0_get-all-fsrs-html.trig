@@ -1,0 +1,176 @@
+@prefix this: <https://w3id.org/np/RA279Lunm669GkFiLGP50H4fv0-sHlnWurp6eGaaeodF0> .
+@prefix sub: <https://w3id.org/np/RA279Lunm669GkFiLGP50H4fv0-sHlnWurp6eGaaeodF0/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  sub:get-all-fsr-html a <https://w3id.org/kpxl/grlc/grlc-query>;
+    dct:description "This query returns all FAIR Supporting Resources in an html format";
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0>;
+    rdfs:label "Get all FSRs (html)";
+    <https://w3id.org/kpxl/grlc/endpoint> <https://w3id.org/np/l/nanopub-query-1.1/repo/full>;
+    <https://w3id.org/kpxl/grlc/sparql> """prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix np: <http://www.nanopub.org/nschema#>
+prefix npa: <http://purl.org/nanopub/admin/>
+prefix npx: <http://purl.org/nanopub/x/>
+prefix dct: <http://purl.org/dc/terms/>
+prefix fip: <https://w3id.org/fair/fip/terms/>
+
+select
+  (concat(\"<span><a href=\\\"\", str(?thing), \"\\\" target=\\\"_blank\\\">\", str(?label), \"</a></span>\") as ?thing_ID)
+  (strbefore(str(?date), \"T\") as ?formatted_date)
+  (concat(\"<span>\", group_concat(distinct concat(
+    \"<span class=\\\"type-group\\\"><a href=\\\"\", str(?type), \"\\\" class=\\\"types\\\">\",
+    replace(str(?type), \"^.*[/#]\", \"\"),
+    \"</a>\",
+    coalesce(?principles_str, \"\"),
+    \"</span>\"
+  ); separator=\" \"), \"</span>\") as ?types)
+  ?description
+  ?np
+where {
+  # 1. Resolve latest curators assertion graph (1 row, no Cartesian join)
+  graph npa:graph {
+    <https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y> npa:hasValidSignatureForPublicKey ?curators_np_pk .
+    ?latest_curators_np npa:hasValidSignatureForPublicKey ?curators_np_pk .
+    filter not exists { ?latest_curators_npx npx:invalidates ?latest_curators_np ; npa:hasValidSignatureForPublicKey ?curators_np_pk . }
+    ?latest_curators_np np:hasAssertion ?latest_curators_assertion .
+  }
+  graph npa:networkGraph {
+    ?latest_curators_np (npx:supersedes)* <https://w3id.org/np/RA27Uhopq4MHZziL2lKXX-wTb1jz4KVLbHaupxyAcCt9Y> .
+    filter not exists { ?latest_curators_npxx npx:supersedes ?latest_curators_np }
+  }
+
+  # 2. Match valid FIP resources starting from the narrowest index (?fsr_type)
+  graph npa:graph {
+    values ?fsr_type {
+      fip:FAIR-Enabling-Resource
+      fip:FAIR-Supporting-Resource
+      fip:Available-FAIR-Enabling-Resource
+      fip:Available-FAIR-Supporting-Resource
+    }
+    ?np npx:hasNanopubType ?fsr_type ;
+        dct:created ?date .
+    filter(str(?date) > \"2022\")
+    filter not exists { ?np npx:hasNanopubType npx:ExampleNanopub . }
+
+    ?np npa:hasValidSignatureForPublicKey ?pubkey .
+    filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pubkey . }
+
+    ?np rdfs:label ?label ;
+        dct:description ?description ;
+        npx:introduces|npx:describes ?thing ;
+        npx:hasNanopubType ?type .
+
+    filter(strstarts(str(?type), \"https://w3id.org/fair/fip/terms/\"))
+    filter(?type not in (
+      fip:FAIR-Enabling-Resource,
+      fip:FAIR-Supporting-Resource,
+      fip:Available-FAIR-Enabling-Resource,
+      fip:Available-FAIR-Supporting-Resource,
+      fip:FAIR-Enabling-Resource-to-be-Developed,
+      fip:FAIR-Supporting-Resource-to-be-Developed,
+      fip:Domain-Specific-FAIR-Supporting-Resource,
+      fip:Domain-Agnostic-FAIR-Supporting-Resource,
+      fip:Mature-Community,
+      fip:Emerging-Community,
+      fip:Generalist-Registry,
+      fip:Domain-Specific-Registry,
+      fip:FAIR-Supporting-Service,
+      fip:FAIR-Implementation-Community,
+      fip:FAIR-Supporting-Software,
+      fip:Reference-FAIR-Implementation-Profile,
+      fip:FAIR-Specification,
+      fip:FAIR-Data-Stewardship-Event,
+      fip:Web-API,
+      fip:Search-engine,
+      fip:Data-schema,
+      fip:Metadata-longevity-plan,
+      fip:Identifier-type
+    ))
+  }
+
+  # 3. Exclude curator-disapproved nanopubs (evaluated only when a disapproval exists)
+  filter not exists {
+    graph npa:graph {
+      ?disapproval_np npx:hasNanopubType <http://purl.org/nanopub/x/disapprovesOf> ;
+                      np:hasAssertion ?da ;
+                      npa:hasValidSignatureForPublicKey ?dpubkey .
+      filter not exists { ?disapproval_npx npx:invalidates ?disapproval_np ; npa:hasValidSignatureForPublicKey ?dpubkey . }
+    }
+    graph ?latest_curators_assertion {
+      ?qpubkeys npx:hasPublicKey ?dpubkey .
+    }
+    graph ?da {
+      ?disapprover npx:disapprovesOf ?np .
+    }
+  }
+
+  # 4. Fast ontology lookup: restricted to class-defining nanopubs only
+  optional {
+    select ?type (concat(\" (\", group_concat(distinct concat(
+      \"<a href=\\\"\", str(?principle), \"\\\" class=\\\"principles\\\">\",
+      replace(str(?principle), \"^.*[/#]\", \"\"),
+      \"</a>\"
+    ); separator=\", \"), \")\") as ?principles_str)
+    where {
+      graph npa:graph {
+        values ?class_type { owl:Class rdfs:Class }
+        ?ont_np npx:hasNanopubType ?class_type ;
+                npx:introduces|npx:describes ?type ;
+                np:hasAssertion ?ont_assertion ;
+                npa:hasValidSignatureForPublicKey ?ont_pubkey .
+        filter(strstarts(str(?type), \"https://w3id.org/fair/fip/terms/\"))
+        filter not exists { ?ont_npx npx:invalidates ?ont_np ; npa:hasValidSignatureForPublicKey ?ont_pubkey . }
+      }
+      graph ?ont_assertion {
+        ?type fip:enables|fip:supports|<https://w3id.org/fair/fip/terms/enable>|<https://w3id.org/fair/fip/terms/support> ?principle .
+      }
+    }
+    group by ?type
+  }
+}
+group by ?thing ?description ?label ?date ?np""" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0009-0007-7713-900X .
+}
+
+sub:pubinfo {
+  orcid:0009-0007-7713-900X foaf:name "Marvin Friedl" .
+  
+  this: dct:created "2026-12-10T11:44:18.451Z"^^xsd:dateTime;
+    dct:creator orcid:0009-0007-7713-900X;
+    dct:license <https://creativecommons.org/licenses/by/4.0/>;
+    npx:embeds sub:get-all-fsr-html;
+    npx:supersedes <https://w3id.org/np/RAkcF1Np5CAYP09lGnjD8_ztPkPGYN4feSHH_KSbKQ2zI>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RAoTD7udB2KtUuOuAe74tJi1t3VzK0DyWS7rYVAq1GRvw>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RAEFAt-QcFK0ZhqfvlsmS10BnzGJA0xwOICZXkO-ai87k> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6nKKLJLqRlne3x0edmCYSr5xQdqM6C1FWZNdRdKZIsZFOmLmkh8dSeoHfQ9j2qws06koRRmIL6eij55oCL67M9/21JmSygbDBmVkBhKCdIMOCJIXSqb+CZIeS05qhZTDjznex8PBAd9pAFIIOW3hhvhA1cNVPlbBL/jWeT6UZ3bU9MKGD9abCZZYQ63/vxX+153bECpVJISzc4YmabntbbYa5xS2vXsJeS2Sn21uKO3A85Rj+PAqLi9DrsmtEjcGtcMxdzmp+DscfR2Zigbwqs9LV3UCITymRqx01QFEgBWRryjzatsArZ+3nUI1jpywt7IRKYhUTy5gCeHY76vlSwIDAQAB";
+    npx:hasSignature "47UUi2uUsBzurC+F0P4VvXxZ/88kEH8rWurKWiLJzjKf28+yiIppVViyXDUkmtGO7FH0JtbgWIE72DVKFfbnRfT52xtjLFA3cwTQ1427K1ddqys0Xld3/cRv8YD2AV1e7UU+1MA6XT02UQ96eSr9zsI8rNuvJEUTy6lhIWMc+VD4ci3L2UeIGiKPC9xF0RylcfVGEpnCS+6Vqto3kX8grnbs4MkcDsb7MpCmOFLSnG1UeHycqf8G9AtDsQaLbpzajhnpmMNSaxbhpVNFMFA/rEMMYC9AzlMFLCgjPNAFV1EyBd2ZBW9Vkg53vqEEbUXchXiIUe55dFN039qh3Oi+ew==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0007-7713-900X .
+}
+

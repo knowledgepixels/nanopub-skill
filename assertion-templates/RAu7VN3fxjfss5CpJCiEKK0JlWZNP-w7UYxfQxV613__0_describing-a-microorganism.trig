@@ -1,0 +1,90 @@
+@prefix this: <https://w3id.org/np/RAu7VN3fxjfss5CpJCiEKK0JlWZNP-w7UYxfQxV613__0> .
+@prefix sub: <https://w3id.org/np/RAu7VN3fxjfss5CpJCiEKK0JlWZNP-w7UYxfQxV613__0/> .
+@prefix gen: <https://w3id.org/kpxl/gen/terms/> .
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix nt: <https://w3id.org/np/o/ntemplate/> .
+@prefix npx: <http://purl.org/nanopub/x/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix orcid: <https://orcid.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+sub:Head {
+  this: a np:Nanopublication;
+    np:hasAssertion sub:assertion;
+    np:hasProvenance sub:provenance;
+    np:hasPublicationInfo sub:pubinfo .
+}
+
+sub:assertion {
+  rdf:type rdfs:label "is an instance of" .
+  
+  sub:group10 a nt:GroupedStatement;
+    nt:hasStatement sub:st10 .
+  
+  sub:isolator a nt:AgentPlaceholder .
+  
+  sub:label a nt:LiteralPlaceholder .
+  
+  sub:microorganism a nt:IntroducedResource, nt:LocalResource .
+  
+  sub:st10 rdf:object <https://w3id.org/spaces/biodiversity/r/ontology/Microorganism>;
+    rdf:predicate rdf:type;
+    rdf:subject sub:microorganism .
+  
+  sub:st11 rdf:object sub:taxon;
+    rdf:predicate <https://w3id.org/kpxl/biodiv/terms/hasTaxonName>;
+    rdf:subject sub:microorganism .
+  
+  sub:st12 rdf:object sub:label;
+    rdf:predicate rdfs:label;
+    rdf:subject sub:microorganism .
+  
+  sub:st13 rdf:object sub:isolator;
+    rdf:predicate prov:wasAttributedTo;
+    rdf:subject sub:microorganism .
+  
+  sub:taxon a nt:GuidedChoicePlaceholder .
+  
+  sub:template a nt:AssertionTemplate, nt:UnlistedTemplate;
+    dct:description "Allows to describe a microorganism isolated from an environmental or organic sample.";
+    dct:isVersionOf <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind>;
+    rdfs:label "Describing a microorganism";
+    gen:governedBy <https://w3id.org/spaces/zdouclab>;
+    nt:hasStatement sub:group10, sub:st10, sub:st11, sub:st12, sub:st13;
+    nt:hasTag "naturalProducts" .
+}
+
+sub:provenance {
+  sub:assertion prov:wasAttributedTo orcid:0000-0001-6534-6609 .
+}
+
+sub:pubinfo {
+  orcid:0009-0008-9871-6504 foaf:name "Tanja Gesslbauer" .
+  
+  this: dct:created "2026-10-15T14:34:57.493Z"^^xsd:dateTime;
+    dct:creator orcid:0009-0008-9871-6504;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/>;
+    npx:embeds sub:template;
+    npx:introduces <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind>;
+    npx:wasCreatedAt <https://nanodash.knowledgepixels.com/>;
+    rdfs:label "Describing a microorganism";
+    prov:wasDerivedFrom <https://w3id.org/np/RAqqVG6TmgxKmmLAITOp_ufhfjkrUqM21TgZrV5llQZuE>;
+    nt:wasCreatedFromProvenanceTemplate <https://w3id.org/np/RA7lSq6MuK_TIC6JMSHvLtee3lpLoZDOqLJCLXevnrPoU>;
+    nt:wasCreatedFromPubinfoTemplate <https://w3id.org/np/RACJ58Gvyn91LqCKIO9zu1eijDQIeEff28iyDrJgjSJF8>,
+      <https://w3id.org/np/RAKc76yHLDbloE6ObluzYQsfX37v6qrZXbYeIKpe8-YUo>, <https://w3id.org/np/RARW4MsFkHuwjycNElvEVtuMjpf4yWDL10-0C5l2MqqRQ>,
+      <https://w3id.org/np/RAukAcWHRDlkqxk7H2XNSegc1WnHI569INvNr-xdptDGI>;
+    nt:wasCreatedFromTemplate <https://w3id.org/np/RASuN2BXIaNvpNZLvjZ_qGfDT9pd884vNBJwqi0fnp308/template> .
+  
+  sub:sig npx:hasAlgorithm "RSA";
+    npx:hasPublicKey "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA02y93vFEAcWMFzbjCOCcrlPWaGl07plaXnSH0AXWipcRv4YCsGxl14yKnifk08+Aq73oCj74FmgJbn5wDOLxyqLMfxmTEPDllEMDtM54qOUFE5ic8SubIGke/a2G6p+ud3N/u4Ca+9jSnknuzEK++xXxq2sCgqagmUQNql+Qev3vlCphclSfHmcwjh+coHq/CP69nZ2mMtocI59VQ6A5zAPgnseRkVFCseeunKtNPZ4myL0Q0bv+Jh2bRz7feilwsI4Dq0SnLWYa3xGnZME3yOZNs/RhicGECa9jk7+S0WW2ddJnpelMlDxRZBRY+Riv1uDAj+HrfrHEtKFMxP4kSwIDAQAB";
+    npx:hasSignature "ppgA4EAjHD+MzV6sbpRKLLcN79Wmd4aSpryxVcodh+WnPbQGBtpb/x6JERnNW6aKaWw4nyVon1VsEIncsbpmTF8Nm/uKSqP9EQHkH7t8l0Yeh7LHTZM2VNn31xjyywCgzSs2o1MZKIQ5VvgBzCm1kGVBvAMGPJajl56v9RFqQ3cnmqXHQtf9WmtVVo5XybJA+1YQvn+dHUQwiMnQ9p5nz78S3jo6nkBhT+P8iUBIQe1G4arfWUelXY629qFNpWh2kzLfUtR2Xkv+rrKr2tfCx2V9ohLsAcLHp1UMHgiFpk1LVMIBcGP5h3kp4+3FncChBpKYNWXu9pBciC0cpJkzXA==";
+    npx:hasSignatureTarget this:;
+    npx:signedBy orcid:0009-0008-9871-6504 .
+  
+  <https://w3id.org/spaces/zdouclab> nt:hasLabelFromApi "ZdoucLab - Describes the activities of the ZdoucLab group at the University of Vienna." .
+}
+
